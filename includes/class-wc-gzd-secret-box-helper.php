@@ -214,19 +214,28 @@ if ( ! class_exists( 'WC_GZD_Secret_Box_Helper' ) && function_exists( 'sodium_cr
 		}
 
 		/**
+		 * Determine the path to wp-config.php to (check whether it is possible to) auto-insert the encryption key.
+		 * Plugin review team: This path is NOT used to include the wp-config.php file.
+		 *
+		 * @return string
+		 */
+		protected static function get_wp_config_path() {
+			return ABSPATH . '/wp-config.php'; // phpcs:ignore
+		}
+
+		/**
 		 * Checks whether this installation supports auto-inserting the encryption key to the wp-config.php file.
 		 *
 		 * @return bool
 		 */
 		public static function supports_auto_insert() {
-			$supports = false;
-			/**
-			 * Determine the path to wp-config.php to check whether auto-inserting the encryption key is possible or not.
-			 * Plugin review team: This path is NOT used to include the wp-config.php file.
-			 */
-			$path_to_wp_config = ABSPATH . '/wp-config.php'; // phpcs:ignore
+			$supports          = false;
+			$path_to_wp_config = self::get_wp_config_path();
 
-			if ( @file_exists( $path_to_wp_config ) && @is_writeable( $path_to_wp_config ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writeable, WordPress.PHP.NoSilencedErrors.Discouraged
+			/**
+			 * The tokenizer is needed to validate the wp-config.php before writing it.
+			 */
+			if ( function_exists( 'token_get_all' ) && defined( 'TOKEN_PARSE' ) && @file_exists( $path_to_wp_config ) && @is_writeable( $path_to_wp_config ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writeable, WordPress.PHP.NoSilencedErrors.Discouraged
 				$supports = true;
 			}
 
@@ -234,87 +243,86 @@ if ( ! class_exists( 'WC_GZD_Secret_Box_Helper' ) && function_exists( 'sodium_cr
 		}
 
 		/**
+		 * Inserts the constant into the wp-config.php contents passed. Just like WordPress core recommends
+		 * (and WP-CLI does), the constant is placed above the "That's all, stop editing!" line. As that comment may be
+		 * translated or missing, the line loading wp-settings.php serves as a fallback. Other, e.g. customized, files are not touched.
+		 *
+		 * @param string $content Contents of the wp-config.php file.
+		 * @param string $constant
+		 * @param string $key_value
+		 *
+		 * @return string|false The new contents or false in case the constant could not be inserted safely.
+		 */
+		public static function insert_key_into_config( $content, $constant, $key_value ) {
+			if ( ! is_string( $content ) || false !== strpos( $content, $constant ) ) {
+				return false;
+			}
+
+			$eol     = false !== strpos( $content, "\r\n" ) ? "\r\n" : "\n";
+			$define  = "define( '" . $constant . "', '" . addcslashes( $key_value, "\\'" ) . "' );" . $eol;
+			$anchors = array(
+				'/^\/\*.*stop editing!.*\*\/\s*$/m',
+				'/^require(_once)?[ (]+ABSPATH \. [\'"]wp-settings\.php[\'"]/m',
+			);
+
+			foreach ( $anchors as $anchor ) {
+				if ( preg_match( $anchor, $content, $matches, PREG_OFFSET_CAPTURE ) ) {
+					$new_content = substr_replace( $content, $define, $matches[0][1], 0 );
+
+					/**
+					 * Make sure the result is valid PHP.
+					 */
+					try {
+						token_get_all( $new_content, TOKEN_PARSE );
+					} catch ( \Throwable $e ) {
+						return false;
+					}
+
+					return $new_content;
+				}
+			}
+
+			return false;
+		}
+
+		/**
 		 * Try to insert the encryption key (e.g. for securely storing API credentials) in the wp-config.php file.
+		 * The file is left untouched in case the key cannot be inserted safely.
 		 *
 		 * @param $encryption_type
 		 *
 		 * @return bool
 		 */
 		public static function maybe_insert_missing_key( $encryption_type = '' ) {
-			$updated = false;
+			if ( self::has_valid_encryption_key( $encryption_type ) || ! self::supports_auto_insert() ) {
+				return false;
+			}
 
-			if ( ! self::has_valid_encryption_key( $encryption_type ) ) {
-				$constant  = self::get_encryption_key_constant( $encryption_type );
-				$key_value = self::get_random_encryption_key();
+			$key_value = self::get_random_encryption_key();
 
-				if ( is_wp_error( $key_value ) ) {
-					return false;
-				}
+			if ( is_wp_error( $key_value ) ) {
+				return false;
+			}
 
-				/**
-				 * Determine the path to wp-config.php to auto-insert the encryption key.
-				 * Plugin review team: This path is NOT used to include the wp-config.php file.
-				 */
-				$path_to_wp_config = ABSPATH . '/wp-config.php'; // phpcs:ignore
+			$path_to_wp_config = self::get_wp_config_path();
+			$content           = @file_get_contents( $path_to_wp_config ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$new_content       = self::insert_key_into_config( $content, self::get_encryption_key_constant( $encryption_type ), $key_value );
 
-				if ( @file_exists( $path_to_wp_config ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-					error_reporting( 0 ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting,WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting
+			if ( false === $new_content ) {
+				return false;
+			}
 
-					// Load file data
-					$config_file      = file( $path_to_wp_config );
-					$last_define_line = false;
-					$stop_line        = false;
-					$path_line        = false;
-					$to_insert        = "define( '" . $constant . "', '" . addcslashes( $key_value, "\\'" ) . "' );\r\n";
-					$exists           = false;
+			$updated = strlen( $new_content ) === @file_put_contents( $path_to_wp_config, $new_content, LOCK_EX ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 
-					if ( ! $config_file ) {
-						return false;
-					}
+			/**
+			 * Restore the original file in case writing failed, e.g. due to a full disk.
+			 */
+			if ( ! $updated ) {
+				@file_put_contents( $path_to_wp_config, $content, LOCK_EX ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			}
 
-					foreach ( $config_file as $line_num => $line ) {
-						if ( strstr( $line, 'stop editing! Happy publishing' ) ) {
-							$stop_line = $line_num;
-							continue;
-						}
-
-						if ( strstr( $line, $constant ) ) {
-							$exists = true;
-							break;
-						}
-
-						if ( strstr( $line, 'Absolute path to the WordPress directory' ) ) {
-							$path_line = $line_num;
-						}
-
-						if ( ! preg_match( '/^define\(\s*\'([A-Z_]+)\',([ ]+)/', $line, $match ) ) {
-							continue;
-						}
-
-						$last_define_line = $line_num;
-					}
-
-					if ( ! $exists ) {
-						if ( $stop_line ) {
-							array_splice( $config_file, $stop_line, 0, $to_insert );
-						} elseif ( $path_line ) {
-							array_splice( $config_file, $path_line, 0, $to_insert );
-						} elseif ( $last_define_line ) {
-							array_splice( $config_file, $last_define_line + 1, 0, $to_insert );
-						}
-
-						$handle = fopen( $path_to_wp_config, 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
-
-						if ( $handle ) {
-							foreach ( $config_file as $line ) {
-								fwrite( $handle, $line ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
-							}
-
-							fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
-							$updated = true;
-						}
-					}
-				}
+			if ( function_exists( 'opcache_invalidate' ) ) {
+				@opcache_invalidate( $path_to_wp_config, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			}
 
 			return $updated;
