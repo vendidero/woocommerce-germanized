@@ -6,7 +6,7 @@ msgstr ""
 "Development (trunk)\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-"
 "germanized\n"
-"POT-Creation-Date: 2026-11-27T13:28:07+00:00\n"
+"POT-Creation-Date: 2026-12-04T13:28:43+00:00\n"
 "PO-Revision-Date: 2026-11-09 11:46+0100\n"
 "Last-Translator: Dennis Nissle <info@vendidero.de>\n"
 "Language-Team: \n"
@@ -2159,7 +2159,7 @@ msgstr "Nutri-Score %1$s"
 # @ woocommerce-germanized
 #: includes/abstracts/abstract-wc-gzd-product.php:1793
 #: includes/abstracts/abstract-wc-gzd-product.php:1803
-#: includes/wc-gzd-core-functions.php:649
+#: includes/wc-gzd-core-functions.php:764
 #: includes/wc-gzd-template-functions.php:1262
 #: includes/wc-gzd-template-functions.php:1269
 #: src/Blocks/Integrations/Cart.php:51 src/Blocks/Integrations/Checkout.php:60
@@ -2183,7 +2183,7 @@ msgstr "exkl. MwSt."
 
 # @ woocommerce-germanized
 #: includes/abstracts/abstract-wc-gzd-product.php:1795
-#: includes/wc-gzd-core-functions.php:649
+#: includes/wc-gzd-core-functions.php:764
 #, php-format
 msgid "incl. %s%% VAT"
 msgstr "inkl. %s %% MwSt."
@@ -2195,7 +2195,7 @@ msgid "excl. %s%% VAT"
 msgstr "exkl. %s %% MwSt."
 
 #: includes/abstracts/abstract-wc-gzd-product.php:1933
-#: includes/wc-gzd-core-functions.php:1440
+#: includes/wc-gzd-core-functions.php:1555
 #, php-format
 msgid "%1$s-Year guarantee from %2$s for model %3$s"
 msgstr "%1$s Jahre Garantie von %2$s für das Modell %3$s"
@@ -2507,7 +2507,7 @@ msgid "Insert key"
 msgstr "Schlüssel einfügen"
 
 #: includes/admin/class-wc-gzd-admin-setup-wizard.php:98
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:430
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:444
 msgid "Continue"
 msgstr "Weiter"
 
@@ -2600,48 +2600,35 @@ msgstr "USt."
 
 # @ woocommerce-germanized
 #: includes/admin/class-wc-gzd-admin-setup-wizard.php:197
+msgid "Let Germanized insert Swiss VAT rates."
+msgstr "Lasse Germanized Schweizer Steuersätze importieren."
+
+# @ woocommerce-germanized
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:197
 msgid "Let Germanized insert EU VAT rates."
 msgstr "Lasse Germanized EU-Steuersätze importieren."
 
 # @ woocommerce-germanized
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:206
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:220
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:323
 #: includes/admin/views/html-page-status-germanized.php:51
 msgid "Small-Enterprise-Regulation"
 msgstr "Kleinunternehmerregelung"
 
 # @ woocommerce-germanized
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:207
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:324
-msgid "VAT based on &#167;19 UStG"
-msgstr "Umsatzsteuerbefreit nach &#167;19 UStG"
-
-# @ woocommerce-germanized
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:207
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:324
-#, php-format
-msgid ""
-"Enable this option if you have chosen to apply to <a href=\"%s\" "
-"target=\"_blank\">&#167;19 UStG</a>."
-msgstr ""
-"Wähle diese Option aus, falls du von der Kleinunternehmerregelung (<a "
-"href=\"%s\" target=\"_blank\">&#167;19 UStG</a>) betroffen bist und davon "
-"Gebrauch machen willst."
-
-# @ woocommerce-germanized
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:213
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:227
 #: includes/admin/settings/class-wc-gzd-settings-pointers.php:410
 #: includes/admin/settings/class-wc-gzd-settings-tab-doi.php:21
 msgid "Double Opt In"
 msgstr "Double-Opt-In"
 
 # @ woocommerce-germanized
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:214
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:228
 #: includes/admin/settings/class-wc-gzd-settings-tab-doi.php:46
 msgid "Enable customer double opt in during registration."
 msgstr "Double-Opt-In Verfahren für Kundenkonten aktivieren."
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:214
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:228
 #, php-format
 msgid ""
 "Sends an email to the customer after registration to verify his account. "
@@ -2654,15 +2641,15 @@ msgstr ""
 "7 Tagen gelöscht</strong>. Die Double-Opt-In <a href=\"%s\" "
 "target=\"_blank\">Einstellungen</a> können nachträglich angepasst werden."
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:220
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:234
 msgid "b2b exclusively?"
 msgstr "Nur b2b?"
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:221
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:235
 msgid "Are you selling b2b exclusively?"
 msgstr "Verkaufst du ausschließlich b2b?"
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:221
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:235
 msgid ""
 "Enable this option in case you are NOT selling to consumers. Enabling this "
 "option will disable placing the withdrawal button and EU legal guarantee "
@@ -2673,15 +2660,15 @@ msgstr ""
 "Widerrufsbutton vorerst deaktiviert."
 
 # @ woocommerce-germanized
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:227
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:241
 msgid "Virtual only?"
 msgstr "Nur virtuell?"
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:228
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:242
 msgid "Are you selling virtual products only?"
 msgstr "Verkaufst du ausschließlich virtuelle Produkte?"
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:228
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:242
 msgid ""
 "Enable this option in case you are selling virtual products only. Enabling "
 "this option will disable EU legal guarantee labels."
@@ -2691,16 +2678,16 @@ msgstr ""
 "Gewährleistungslabels vorerst deaktiviert."
 
 # @ woocommerce-germanized
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:243
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:257
 msgid "Setup"
 msgstr "Setup"
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:352
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:366
 msgid "Germanized &rsaquo; Setup Wizard"
 msgstr "Germanized &rsaquo; Setup"
 
 # @ woocommerce-germanized
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:368
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:382
 #: includes/admin/class-wc-gzd-admin.php:856
 #: includes/admin/settings/abstract-wc-gzd-settings-tab.php:196
 #: includes/admin/settings/class-wc-gzd-settings-germanized.php:21
@@ -2711,11 +2698,11 @@ msgid "Germanized"
 msgstr "Germanized"
 
 # @ woocommerce-germanized
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:371
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:385
 msgid "Skip Step"
 msgstr "Schritt überspringen"
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:446
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:460
 msgid "Return to WP Admin"
 msgstr "Zurück zu WP Admin"
 
@@ -2898,6 +2885,22 @@ msgid ""
 msgstr ""
 "Informiere deine Kunden über Produktmängel. Diese Beschreibung wird auf der "
 "Produktseite und im Warenkorb/Kasse angezeigt."
+
+# @ woocommerce-germanized
+#: includes/admin/class-wc-gzd-admin.php:1263
+#, php-format
+msgid "VAT based on %s"
+msgstr "Umsatzsteuerbefreit nach %s"
+
+# @ woocommerce-germanized
+#: includes/admin/class-wc-gzd-admin.php:1263
+#, php-format
+msgid ""
+"Enable this option in case you do not charge VAT as a small business "
+"according to <a href=\"%1$s\" target=\"_blank\">%2$s</a>."
+msgstr ""
+"Wähle diese Option aus, falls du als Kleinunternehmer nach <a href=\"%1$s\" "
+"target=\"_blank\">%2$s</a> keine Umsatzsteuer berechnest."
 
 # @ woocommerce-germanized
 #: includes/admin/meta-boxes/class-wc-germanized-meta-box-product-data-variable.php:151
@@ -3239,7 +3242,7 @@ msgstr "Fügt eine Checkbox zur Altersprüfung für dieses Produkt hinzu."
 #: includes/api/class-wc-gzd-rest-products-controller.php:295
 #: includes/api/class-wc-gzd-rest-products-controller.php:699
 #: includes/compatibility/class-wc-gzd-compatibility-google-for-woocommerce.php:147
-#: includes/wc-gzd-core-functions.php:1169
+#: includes/wc-gzd-core-functions.php:1284
 msgid "GTIN"
 msgstr "GTIN"
 
@@ -3257,7 +3260,7 @@ msgstr ""
 #: includes/api/class-wc-gzd-rest-products-controller.php:301
 #: includes/api/class-wc-gzd-rest-products-controller.php:704
 #: includes/compatibility/class-wc-gzd-compatibility-google-for-woocommerce.php:156
-#: includes/wc-gzd-core-functions.php:1170
+#: includes/wc-gzd-core-functions.php:1285
 msgid "MPN"
 msgstr "MPN"
 
@@ -4222,8 +4225,8 @@ msgstr ""
 "Lieferzeit zugeordnet wurde."
 
 #: includes/admin/settings/class-wc-gzd-settings-pointers.php:263
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:536
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:548
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:537
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:549
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:489
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:560
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:655
@@ -4947,7 +4950,7 @@ msgstr "Layout der erstellten PDF-Dateien anpassen"
 # @ woocommerce-germanized
 # @ woocommerce
 #: includes/admin/settings/class-wc-gzd-settings-tab-emails.php:172
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:361
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:362
 #: includes/api/class-wc-gzd-rest-customers-controller.php:138
 #: includes/api/class-wc-gzd-rest-customers-controller.php:151
 #: includes/api/class-wc-gzd-rest-orders-controller.php:142
@@ -5187,7 +5190,7 @@ msgstr ""
 "Versandarten bereitstellen."
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:199
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:510
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:511
 #: includes/wc-gzd-core-functions.php:429
 msgid "Review Authenticity"
 msgstr "Echtheit von Bewertungen"
@@ -5318,55 +5321,48 @@ msgid ""
 "You may want to adjust the small buisness notice text to meet your criteria."
 msgstr "Passe hier, falls notwending, den Kleinunternehmer Hinweistext an."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:338
-#: includes/wc-gzd-core-functions.php:516
-msgid ""
-"Value added tax is not collected, as small businesses according to §19 (1) "
-"UStG."
-msgstr "Kein Mehrwertsteuerausweis, da Kleinunternehmer nach §19 (1) UStG."
-
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:362
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:363
 msgid "Add a title field to the address within checkout."
 msgstr "Lasse Kunden eine Anrede auswählen."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:374
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:375
 msgid "Validate street number"
 msgstr "Hausnummer validieren"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:375
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:376
 msgid "Force the existence of a street number within the first address field."
 msgstr "Hausnummer im ersten Adressfeld verpflichtend abfragen."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:380
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:381
 msgid "Never"
 msgstr "Nie"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:381
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:382
 msgid "Always"
 msgstr "Immer"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:382
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:383
 msgid "Base country only"
 msgstr "Nur Basisland"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:383
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:384
 msgid "EU countries only"
 msgstr "Nur EU-Länder"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:394
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:395
 msgid "Disallow cancellations"
 msgstr "Stornierungen verhindern"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:395
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:396
 msgid "Don't allow customers to manually cancel orders."
 msgstr "Stornierung von Bestellungen durch den Kunden verhindern."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:395
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:396
 msgid ""
 "By default payment methods like PayPal allow order cancellation by clicking "
 "the abort link. This option will stop customers from manually cancel orders."
@@ -5375,17 +5371,17 @@ msgstr ""
 "Kunden den Abbrechen-Link verwendet. Diese Option verhindert den manuellen "
 "Abbruch einer Bestellung durch den Kunden."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:401
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:402
 msgid "Disallow gateway choosing"
 msgstr "Wechsel der Zahlungsart"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:402
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:403
 msgid "Don't allow customers to change the payment gateway after ordering."
 msgstr ""
 "Wechsel der Zahlungsart nach der Bestellung durch den Kunden verhindern."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:402
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:403
 msgid ""
 "Customers paying through a gateway which allows later payment (e.g. PayPal) "
 "will find a link within their customer account which redirects them to a pay "
@@ -5404,17 +5400,17 @@ msgstr ""
 "PayPal weiter."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:408
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:409
 msgid "Free shipping"
 msgstr "Kostenloser Versand"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:409
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:410
 msgid "Force free shipping method if available."
 msgstr "Erzwinge kostenlosen Versand wenn die Methode zur Verfügung steht."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:409
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:410
 msgid ""
 "By default WooCommerce will let customers choose other shipping methods than "
 "free shipping (if available). This option will force free shipping if "
@@ -5425,11 +5421,11 @@ msgstr ""
 "Versand, sobald dieser verfügbar ist."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:416
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:417
 msgid "Exclude Methods"
 msgstr "Deaktivierte Methoden"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:425
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:426
 msgid ""
 "Optionally choose methods which should be excluded from hiding when free "
 "shipping is available (e.g. express shipping options)."
@@ -5437,19 +5433,19 @@ msgstr ""
 "Wähle optional Versandmethoden aus, die nicht versteckt werden sollen, wenn "
 "kostenloser Versand verfügbar ist (z.B. Express-Versandmethoden)."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:435
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:436
 #, php-format
 msgid "COD fee (%s)"
 msgstr "Nachnahme Gebühr (%s)"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:443
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:444
 #, php-format
 msgid "COD forwarding fee (%s)"
 msgstr "Nachnahme Übermittlungsentgelt (%s)"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:446
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:447
 msgid ""
 "Forwarding fee will be charged by the transport agent in addition to the "
 "cash of delivery fee e.g. DHL - tax free."
@@ -5458,17 +5454,17 @@ msgstr ""
 "kassiert - z.B. DHL (steuerfrei)."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:477
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:478
 msgid "Add to Cart"
 msgstr "Zum Warenkorb Button"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:478
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:479
 msgid "Show add to cart button on listings."
 msgstr "Zeige den „zum Warenkorb“ Button in Produktlisten an."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:482
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:483
 msgid ""
 "unset this option if you don't want to show the add to cart button within "
 "the product listings"
@@ -5476,19 +5472,19 @@ msgstr ""
 "Deaktiviere diese Option, wenn du den zum Warenkorb Button nicht innerhalb "
 "von Produktauflistungen darstellen möchten"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:485
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:486
 msgid "Link"
 msgstr "Verlinkung"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:486
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:487
 msgid "Link to product details page instead of add to cart within listings."
 msgstr ""
 "Ersetze den „zum Warenkorb“ Link durch einen Link zur Produktseite in "
 "Produktlisten."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:490
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:491
 msgid ""
 "Decide whether you like to link to your product's details page instead of "
 "displaying an add to cart button within product listings."
@@ -5498,17 +5494,17 @@ msgstr ""
 "diese Option."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:493
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:494
 msgid "Product Details Text"
 msgstr "Produktdetails Text"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:495
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:496
 msgid "Details"
 msgstr "Details"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:500
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:501
 msgid ""
 "If you have chosen to link to product details page instead of add to cart "
 "URL you may want to change the button text."
@@ -5517,7 +5513,7 @@ msgstr ""
 "verlinken anstatt den zum Warenkorb Button einzublenden, kannst du hier "
 "einen Button-Text vergeben."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:512
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:513
 #, php-format
 msgid ""
 "Provide information on the authenticity of customer reviews. Learn more "
@@ -5527,19 +5523,19 @@ msgstr ""
 "über die <a href=\"%1$s\">Omnibus-Richtlinie</a>."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:517
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:518
 msgid "Overall notice"
 msgstr "Gesamt-Hinweis"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:518
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:519
 msgid "Notify customers about the authenticity of overall product ratings."
 msgstr "Informiere Kunden über die Echtheit von Produkt-Gesamtbewertungen."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:525
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:526
 msgid "Verified?"
 msgstr "Verifiziert?"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:526
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:527
 msgid ""
 "Whether your current product ratings are verified, e.g. only verified owners "
 "were able to submit reviews."
@@ -5547,13 +5543,13 @@ msgstr ""
 "Ob deine aktuellen Produktbewertungen verifiziert sind, d.h. z.B. nur echte "
 "Kunden Produkte bewerten können oder nicht."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:538
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:539
 #: includes/wc-gzd-product-functions.php:430
 msgid "{link}Verified overall ratings{/link}"
 msgstr "{link}geprüfte Gesamtbewertungen{/link}"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:544
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:556
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:545
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:557
 #, php-format
 msgid ""
 "Customize the format used to notify customers about the authenticity of the "
@@ -5564,32 +5560,32 @@ msgstr ""
 "Bewertungen zu informieren. Nutze {link}{/link} als Platzhalter um deine <a "
 "href=\"%1$s\">Informationsseite über Bewertungen</a> zu verlinken."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:550
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:551
 #: includes/wc-gzd-product-functions.php:430
 msgid "{link}Unverified overall ratings{/link}"
 msgstr "{link}Ungeprüfte Gesamtbewertungen{/link}"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:560
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:561
 msgid "Review notice"
 msgstr "Bewertung-Hinweis"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:561
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:562
 msgid "Display an authenticity notice on a per-review basis."
 msgstr "Zeige einen Hinweis zur Echtheit der jeweiligen Bewertung an."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:568
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:569
 msgid "Verified Format"
 msgstr "Format geprüft"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:570
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:571
 #: includes/wc-gzd-product-functions.php:455
 msgid "Verified purchase. {link}Find out more{/link}"
 msgstr "Verifizierter Kauf. {link}Mehr Informationen{/link}"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:575
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:586
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:576
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:587
 #, php-format
 msgid ""
 "Customize the format used to notify customers about the authenticity of the "
@@ -5600,21 +5596,21 @@ msgstr ""
 "Bewertung zu informieren. Nutze {link}{/link} als Platzhalter um deine <a "
 "href=\"%1$s\">Informationsseite über Bewertungen</a> zu verlinken."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:579
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:580
 msgid "Unverified Format"
 msgstr "Format ungeprüft"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:581
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:582
 #: includes/wc-gzd-product-functions.php:455
 msgid "Purchase not verified. {link}Find out more{/link}"
 msgstr "Nicht verifizierter Kauf. {link}Mehr Informationen{/link}"
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:606
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:607
 msgid "Checkout notice"
 msgstr "Hinweis Kasse"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:607
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:608
 msgid ""
 "Show a checkout notice in case the current cart contains photovoltaic "
 "systems."
@@ -5622,7 +5618,7 @@ msgstr ""
 "Zeige einen Hinweis in der Kasse an insofern Photovoltaikanlagen im "
 "Warenkorb enthalten sind."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:607
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:608
 msgid ""
 "This note is only displayed if the zero tax rate is available, i.e. a "
 "delivery is made within Germany and a photovoltaic system exists in the "
@@ -5632,11 +5628,11 @@ msgstr ""
 "Photovoltaikanlagen verfügbar ist, d.h. eine Lieferung innerhalb "
 "Deutschlands erfolgt."
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:614
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:615
 msgid "Zero tax class"
 msgstr "Nullsteuerklasse"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:615
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:616
 #, php-format
 msgid ""
 "Choose your zero tax class to be applied for photovoltaic systems in case "
@@ -5648,11 +5644,11 @@ msgstr ""
 "Absatz 3 UStG aktiviert hat."
 
 # @ woocommerce-germanized
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:628
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:629
 msgid "Net price"
 msgstr "Nettopreis"
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:629
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:630
 msgid ""
 "Automatically charge the product's net price in case the customer is "
 "eligible for the zero tax rate."
@@ -5971,8 +5967,8 @@ msgstr ""
 "Platzhalter für den höchsten Preis."
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:345
-#: includes/wc-gzd-core-functions.php:1142
-#: includes/wc-gzd-core-functions.php:1146
+#: includes/wc-gzd-core-functions.php:1257
+#: includes/wc-gzd-core-functions.php:1261
 msgid "{min_price} &ndash; {max_price}"
 msgstr "{min_price} &ndash; {max_price}"
 
@@ -6405,7 +6401,7 @@ msgstr "Steuern"
 
 # @ woocommerce-germanized
 #: includes/admin/settings/class-wc-gzd-settings-tab-taxes.php:30
-#: includes/wc-gzd-core-functions.php:651
+#: includes/wc-gzd-core-functions.php:766
 msgid "VAT"
 msgstr "Umsatzsteuer"
 
@@ -7427,16 +7423,16 @@ msgid "Discover professional version"
 msgstr "Entdecke die Pro-Version"
 
 # @ woocommerce-germanized
-#: includes/admin/views/setup/germanize.php:16
+#: includes/admin/views/setup/germanize.php:18
 msgid "Germany"
 msgstr "Deutschland"
 
 # @ woocommerce-germanized
-#: includes/admin/views/setup/germanize.php:19
+#: includes/admin/views/setup/germanize.php:21
 msgid "Germanize WooCommerce"
 msgstr "WooCommerce anpassen"
 
-#: includes/admin/views/setup/germanize.php:23
+#: includes/admin/views/setup/germanize.php:25
 #, php-format
 msgid "Let Germanized prepare your WooCommerce installation for %s."
 msgstr ""
@@ -8127,7 +8123,7 @@ msgstr "Für diese Bestellung ist ein Mindestalter von %s Jahren vorgesehen."
 
 # @ woocommerce-germanized
 #: includes/class-wc-gzd-checkout.php:1703
-#: includes/wc-gzd-core-functions.php:814
+#: includes/wc-gzd-core-functions.php:929
 msgid "Mr."
 msgstr "Herr"
 
@@ -8499,86 +8495,96 @@ msgstr ""
 "Bitte installiere WooCommerce bevor du WooCommerce Germanized installierst. "
 "Vielen Dank!"
 
+#: includes/class-wc-gzd-install.php:965
+#: packages/woocommerce-eu-tax-helper/src/Helper.php:617
+msgid "Reduced rate"
+msgstr ""
+
+#: includes/class-wc-gzd-install.php:970
+#: packages/woocommerce-eu-tax-helper/src/Helper.php:620
+msgid "Zero rate"
+msgstr ""
+
 # @ woocommerce-germanized
-#: includes/class-wc-gzd-install.php:1005
-#: includes/class-wc-gzd-install.php:1057
+#: includes/class-wc-gzd-install.php:1125
+#: includes/class-wc-gzd-install.php:1177
 msgctxt "Page slug"
 msgid "data-security"
 msgstr "datenschutzerklaerung"
 
-#: includes/class-wc-gzd-install.php:1006
-#: includes/class-wc-gzd-install.php:1059
+#: includes/class-wc-gzd-install.php:1126
+#: includes/class-wc-gzd-install.php:1179
 msgctxt "Page title"
 msgid "Privacy Policy"
 msgstr "Datenschutzerklärung"
 
 # @ woocommerce-germanized
-#: includes/class-wc-gzd-install.php:1010
+#: includes/class-wc-gzd-install.php:1130
 msgctxt "Page slug"
 msgid "imprint"
 msgstr "impressum"
 
 # @ woocommerce-germanized
-#: includes/class-wc-gzd-install.php:1011
+#: includes/class-wc-gzd-install.php:1131
 msgctxt "Page title"
 msgid "Imprint"
 msgstr "Impressum"
 
 # @ woocommerce-germanized
-#: includes/class-wc-gzd-install.php:1015
+#: includes/class-wc-gzd-install.php:1135
 msgctxt "Page slug"
 msgid "terms"
 msgstr "agb"
 
 # @ woocommerce-germanized
-#: includes/class-wc-gzd-install.php:1016
+#: includes/class-wc-gzd-install.php:1136
 msgctxt "Page title"
 msgid "Terms & Conditions"
 msgstr "AGB"
 
 # @ woocommerce-germanized
-#: includes/class-wc-gzd-install.php:1020
+#: includes/class-wc-gzd-install.php:1140
 msgctxt "Page slug"
 msgid "revocation"
 msgstr "widerrufsbelehrung"
 
 # @ woocommerce-germanized
-#: includes/class-wc-gzd-install.php:1021
+#: includes/class-wc-gzd-install.php:1141
 msgctxt "Page title"
 msgid "Cancellation Policy"
 msgstr "Widerrufsbelehrung"
 
 # @ woocommerce-germanized
-#: includes/class-wc-gzd-install.php:1025
+#: includes/class-wc-gzd-install.php:1145
 msgctxt "Page slug"
 msgid "shipping-methods"
 msgstr "versandarten"
 
 # @ woocommerce-germanized
-#: includes/class-wc-gzd-install.php:1026
+#: includes/class-wc-gzd-install.php:1146
 msgctxt "Page title"
 msgid "Shipping Methods"
 msgstr "Versandarten"
 
 # @ woocommerce-germanized
-#: includes/class-wc-gzd-install.php:1030
+#: includes/class-wc-gzd-install.php:1150
 msgctxt "Page slug"
 msgid "payment-methods"
 msgstr "bezahlmoeglichkeiten"
 
 # @ woocommerce-germanized
-#: includes/class-wc-gzd-install.php:1031
+#: includes/class-wc-gzd-install.php:1151
 msgctxt "Page title"
 msgid "Payment Methods"
 msgstr "Zahlungsarten"
 
-#: includes/class-wc-gzd-install.php:1035
+#: includes/class-wc-gzd-install.php:1155
 #: includes/updates/woocommerce-gzd-update-3.9.3.php:15
 msgctxt "Page slug"
 msgid "review-authenticity"
 msgstr "echtheit-von-bewertungen"
 
-#: includes/class-wc-gzd-install.php:1036
+#: includes/class-wc-gzd-install.php:1156
 #: includes/updates/woocommerce-gzd-update-3.9.3.php:16
 msgctxt "Page title"
 msgid "Review Authenticity"
@@ -10563,61 +10569,93 @@ msgstr "Produktgarantien"
 msgid "EU Guarantee Labels"
 msgstr "EU Gewährleistung"
 
+#: includes/wc-gzd-core-functions.php:517
+msgid "We are not registered for VAT, therefore no VAT is charged."
+msgstr ""
+"Wir sind nicht mehrwertsteuerpflichtig, daher wird keine Mehrwertsteuer "
+"ausgewiesen."
+
+#: includes/wc-gzd-core-functions.php:520
+msgid ""
+"Value added tax is not collected, as small businesses according to §19 (1) "
+"UStG."
+msgstr "Kein Mehrwertsteuerausweis, da Kleinunternehmer nach §19 (1) UStG."
+
+#: includes/wc-gzd-core-functions.php:521
+msgid ""
+"VAT exempt due to the small business regulation according to § 6 (1) no. 27 "
+"UStG."
+msgstr ""
+"Umsatzsteuerfrei aufgrund der Kleinunternehmerregelung gemäß § 6 Abs. 1 Z 27 "
+"UStG."
+
+#: includes/wc-gzd-core-functions.php:559
+msgid "§19 UStG"
+msgstr "§19 UStG"
+
+#: includes/wc-gzd-core-functions.php:563
+msgid "§ 6 (1) no. 27 UStG"
+msgstr "§ 6 Abs. 1 Z 27 UStG"
+
+#: includes/wc-gzd-core-functions.php:567
+msgid "Art. 10 MWSTG"
+msgstr "Art. 10 MWSTG"
+
 # @ woocommerce-germanized
-#: includes/wc-gzd-core-functions.php:651
+#: includes/wc-gzd-core-functions.php:766
 #, php-format
 msgid "%s%% VAT"
 msgstr "%s %% MwSt."
 
 # @ woocommerce-germanized
-#: includes/wc-gzd-core-functions.php:813
-#: includes/wc-gzd-core-functions.php:841
+#: includes/wc-gzd-core-functions.php:928
+#: includes/wc-gzd-core-functions.php:956
 msgctxt "title-option"
 msgid "None"
 msgstr "Keine"
 
 # @ woocommerce-germanized
-#: includes/wc-gzd-core-functions.php:815
-#: includes/wc-gzd-core-functions.php:835
+#: includes/wc-gzd-core-functions.php:930
+#: includes/wc-gzd-core-functions.php:950
 msgid "Ms."
 msgstr "Frau"
 
-#: includes/wc-gzd-core-functions.php:816
-#: includes/wc-gzd-core-functions.php:841
+#: includes/wc-gzd-core-functions.php:931
+#: includes/wc-gzd-core-functions.php:956
 msgid "Mx"
 msgstr "Divers"
 
 # @ woocommerce-germanized
-#: includes/wc-gzd-core-functions.php:1095
+#: includes/wc-gzd-core-functions.php:1210
 msgid "More variants available"
 msgstr "Weitere Varianten verfügbar"
 
-#: includes/wc-gzd-core-functions.php:1159
-#: includes/wc-gzd-core-functions.php:1178
+#: includes/wc-gzd-core-functions.php:1274
+#: includes/wc-gzd-core-functions.php:1293
 msgctxt "eu-label-variant"
 msgid "Full"
 msgstr "Vollständig"
 
-#: includes/wc-gzd-core-functions.php:1160
+#: includes/wc-gzd-core-functions.php:1275
 msgctxt "eu-label-variant"
 msgid "Preview"
 msgstr "Vorschau"
 
-#: includes/wc-gzd-core-functions.php:1161
+#: includes/wc-gzd-core-functions.php:1276
 msgctxt "eu-label-variant"
 msgid "Link"
 msgstr "Link"
 
-#: includes/wc-gzd-core-functions.php:1171
+#: includes/wc-gzd-core-functions.php:1286
 msgid "SKU"
 msgstr "Art.-Nr."
 
-#: includes/wc-gzd-core-functions.php:1179
+#: includes/wc-gzd-core-functions.php:1294
 msgctxt "eu-label-variant"
 msgid "Nested"
 msgstr "Geschachtelt"
 
-#: includes/wc-gzd-core-functions.php:1317
+#: includes/wc-gzd-core-functions.php:1432
 msgid ""
 "Your legal guarantee rights: Minimum two-year legal guarantee protection for "
 "goods sold in the European Union."
@@ -10626,11 +10664,11 @@ msgstr ""
 "Gewährleistung der Vertragsmäßigkeit für Waren, die in der Europäischen "
 "Union verkauft werden."
 
-#: includes/wc-gzd-core-functions.php:1324
-#: includes/wc-gzd-core-functions.php:1333
-#: includes/wc-gzd-core-functions.php:1336
-#: includes/wc-gzd-core-functions.php:1346
-#: includes/wc-gzd-core-functions.php:1349 build/cart.js:1 build/checkout.js:1
+#: includes/wc-gzd-core-functions.php:1439
+#: includes/wc-gzd-core-functions.php:1448
+#: includes/wc-gzd-core-functions.php:1451
+#: includes/wc-gzd-core-functions.php:1461
+#: includes/wc-gzd-core-functions.php:1464 build/cart.js:1 build/checkout.js:1
 #: build/product-defect-description-frontend.js:1
 #: build/product-delivery-time-frontend.js:1
 #: build/product-deposit-frontend.js:1
@@ -10667,7 +10705,7 @@ msgstr ""
 msgid "Your legal guarantee rights"
 msgstr "Deine gesetzlichen Gewährleistungsrechte"
 
-#: includes/wc-gzd-core-functions.php:1847
+#: includes/wc-gzd-core-functions.php:1962
 #, php-format
 msgctxt "defect-descriptions"
 msgid "%1$s (%2$s)"
@@ -10701,10 +10739,6 @@ msgstr "Dokumente zur Produktsicherheit"
 msgid "Place order"
 msgstr "Jetzt kaufen"
 
-#: packages/woocommerce-eu-tax-helper/src/Helper.php:617
-msgid "Reduced rate"
-msgstr ""
-
 #: packages/woocommerce-eu-tax-helper/src/Helper.php:618
 msgctxt "tax-helper-tax-class-name"
 msgid "Greater reduced rate"
@@ -10714,10 +10748,6 @@ msgstr "Zusätzlicher reduzierter Preis"
 msgctxt "tax-helper-tax-class-name"
 msgid "Super reduced rate"
 msgstr "Stark reduzierter Preis"
-
-#: packages/woocommerce-eu-tax-helper/src/Helper.php:620
-msgid "Zero rate"
-msgstr ""
 
 #: packages/woocommerce-eu-tax-helper/src/Helper.php:1196
 msgctxt "tax-helper"
@@ -11525,6 +11555,10 @@ msgstr "Alternative Streitbeilegung Gesetz - Online Geschäfte"
 #: templates/global/complaints.php:26
 msgid "Dispute Resolution in accordance with § 36 VSBG:"
 msgstr "Alternative Streitbeilegung gemäß § 36 VSBG:"
+
+#: templates/global/complaints.php:28
+msgid "Alternative dispute resolution"
+msgstr "Alternative Streitbeilegung"
 
 #: templates/global/popover.php:29
 msgid "Close dialog"
@@ -22259,8 +22293,6 @@ msgstr "Gibt rechtliche Hinweise im Warenkorb-Dropdown Block aus."
 
 # @ woocommerce-germanized
 #, fuzzy
-#~| msgctxt "dhl"
-#~| msgid "Default Format"
 #~ msgid "Status Format"
 #~ msgstr "Standardformat"
 
@@ -22723,11 +22755,6 @@ msgstr "Gibt rechtliche Hinweise im Warenkorb-Dropdown Block aus."
 
 # @ woocommerce-germanized
 #, fuzzy
-#~| msgid ""
-#~| "With your order, you agree to have read and understood our {term_link}"
-#~| "Terms and Conditions{/term_link} your {revocation_link}Right of "
-#~| "Recission{/revocation_link} and our {data_security_link}Privacy Policy{/"
-#~| "data_security_link}."
 #~ msgid ""
 #~ "With your order, you agree to have read and understood our {term_link}"
 #~ "Terms and Conditions{/term_link} your {revocation_link}Right of "
@@ -22814,11 +22841,6 @@ msgstr "Gibt rechtliche Hinweise im Warenkorb-Dropdown Block aus."
 #~ msgstr "Gebührenbesteuerung"
 
 #, fuzzy
-#~| msgctxt "dhl"
-#~| msgid ""
-#~| "Please select your default DHL shipping service for domestic shipments "
-#~| "that you want to offer to your customers (you can always change this "
-#~| "within each individual shipment afterwards)."
 #~ msgctxt "dhl"
 #~ msgid ""
 #~ "Please select your default Deutsche Post shipping service for domestic "
@@ -23162,14 +23184,12 @@ msgstr "Gibt rechtliche Hinweise im Warenkorb-Dropdown Block aus."
 
 # @ woocommerce-germanized
 #, fuzzy
-#~| msgid "Status"
 #~ msgctxt "x"
 #~ msgid "Status"
 #~ msgstr "Status"
 
 # @ woocommerce-germanized
 #, fuzzy
-#~| msgid "Shipping Taxes"
 #~ msgid "Split Tax"
 #~ msgstr "Versandkostenbesteuerung"
 
@@ -23281,14 +23301,12 @@ msgstr "Gibt rechtliche Hinweise im Warenkorb-Dropdown Block aus."
 
 # @ woocommerce-germanized
 #, fuzzy
-#~| msgid "Free shipping?"
 #~ msgctxt "woocommerce-germanized-shipments"
 #~ msgid "Invalid shipment."
 #~ msgstr "Versand kostenlos?"
 
 # @ woocommerce-germanized
 #, fuzzy
-#~| msgid "Shipping Methods"
 #~ msgid "Shipped"
 #~ msgstr "Versandarten"
 
@@ -23963,24 +23981,17 @@ msgstr "Gibt rechtliche Hinweise im Warenkorb-Dropdown Block aus."
 
 # @ woocommerce-germanized
 #, fuzzy
-#~| msgid "Mandatory"
 #~ msgctxt "trusted-shops"
 #~ msgid "Mandatory"
 #~ msgstr "Pflichtfeld"
 
 #, fuzzy
-#~| msgid "Make the checkbox mandatory to complete checkout."
 #~ msgctxt "trusted-shops"
 #~ msgid "Make the checkbox a mandatory field to complete the checkout."
 #~ msgstr "Checkbox zum Pflichtfeld machen um den Kauf abzuschließen."
 
 # @ woocommerce-germanized
 #, fuzzy
-#~| msgid ""
-#~| "Choose a Plain Text which will be shown right above checkout submit "
-#~| "button. Use {term_link}{/term_link}, {data_security_link}{/"
-#~| "data_security_link}, {revocation_link}{/revocation_link} as Placeholders "
-#~| "for the links to legal pages."
 #~ msgctxt "trusted-shops"
 #~ msgid ""
 #~ "Choose a Plain Text which will be shown right as checkbox text. Use "

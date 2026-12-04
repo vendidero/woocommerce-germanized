@@ -9,6 +9,8 @@ $base_country = in_array(
 	array(
 		'DE',
 		'AT',
+		'CH',
+		'LI',
 	),
 	true
 ) ? wc_gzd_get_base_country() : 'DE';

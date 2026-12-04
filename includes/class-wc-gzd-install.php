@@ -920,16 +920,108 @@ if ( ! class_exists( 'WC_GZD_Install' ) ) :
 		}
 
 		public static function create_tax_rates() {
-			\Vendidero\EUTaxHelper\Helper::import_tax_rates();
+			if ( wc_gzd_base_country_is_swiss_vat_area() ) {
+				self::create_swiss_tax_rates();
+			} else {
+				\Vendidero\EUTaxHelper\Helper::import_tax_rates();
+			}
+		}
+
+		/**
+		 * Swiss VAT rates. Liechtenstein forms a common VAT area with Switzerland and applies the same rates.
+		 * The special rate for accommodation services (3.8%) is not imported by default.
+		 *
+		 * @see https://www.estv.admin.ch/estv/de/home/mehrwertsteuer/mwst-steuersaetze.html
+		 *
+		 * @return array
+		 */
+		public static function get_swiss_tax_rates() {
+			$rates = array();
+
+			foreach ( array( 'CH', 'LI' ) as $country ) {
+				$rates[ $country ] = array(
+					'standard' => 8.1,
+					'reduced'  => 2.6,
+				);
+			}
+
+			/**
+			 * Filter the Swiss (and Liechtenstein) VAT rates to be imported by tax class type.
+			 *
+			 * @param array $rates Rates by country, e.g. array( 'CH' => array( 'standard' => 8.1, 'reduced' => 2.6 ) ).
+			 *
+			 * @since 4.2.2
+			 */
+			return apply_filters( 'woocommerce_gzd_swiss_tax_rates', $rates );
+		}
+
+		protected static function create_swiss_tax_rates() {
+			$rates           = self::get_swiss_tax_rates();
+			$tax_class_slugs = \Vendidero\EUTaxHelper\Helper::get_tax_class_slugs();
+			$countries       = array_keys( $rates );
+			$created_class   = false;
+
+			if ( false === $tax_class_slugs['reduced'] ) {
+				WC_Tax::create_tax_class( __( 'Reduced rate', 'woocommerce' ) ); // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch
+				$created_class = true;
+			}
+
+			if ( false === $tax_class_slugs['zero'] ) {
+				WC_Tax::create_tax_class( __( 'Zero rate', 'woocommerce' ) ); // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch
+				$created_class = true;
+			}
+
+			if ( $created_class ) {
+				WC_Cache_Helper::invalidate_cache_group( 'taxes' );
+				$tax_class_slugs = \Vendidero\EUTaxHelper\Helper::get_tax_class_slugs();
+			}
+
+			foreach ( array( 'standard', 'reduced', 'zero' ) as $tax_class_type ) {
+				$tax_class = $tax_class_slugs[ $tax_class_type ];
+
+				if ( false === $tax_class ) {
+					continue;
+				}
+
+				$new_rates = array();
+
+				if ( 'zero' === $tax_class_type ) {
+					$new_rates[] = array(
+						'country' => '*',
+						'rate'    => 0.0,
+					);
+				} else {
+					foreach ( $rates as $country => $country_rates ) {
+						if ( isset( $country_rates[ $tax_class_type ] ) ) {
+							$new_rates[] = array(
+								'country' => $country,
+								'rate'    => $country_rates[ $tax_class_type ],
+							);
+						}
+					}
+				}
+
+				/**
+				 * Replace existing Swiss rates (and the global zero rate) of the tax class to prevent duplicates.
+				 */
+				foreach ( WC_Tax::get_rates_for_tax_class( $tax_class ) as $rate_id => $rate ) {
+					if ( in_array( $rate->tax_rate_country, $countries, true ) || ( 'zero' === $tax_class_type && empty( $rate->tax_rate_country ) ) ) {
+						WC_Tax::_delete_tax_rate( $rate_id );
+					}
+				}
+
+				\Vendidero\EUTaxHelper\Helper::import_rates( $new_rates, $tax_class, $tax_class_type, false );
+			}
 		}
 
 		/**
 		 * Updates WooCommerce Options if user chooses to automatically adapt german options
 		 */
 		public static function set_default_settings() {
-			$base_country = wc_gzd_get_base_country();
-			$base_is_eu   = wc_gzd_base_country_is_eu();
-			$eu_countries = ( isset( WC()->countries ) ) ? WC()->countries->get_european_union_countries() : array( $base_country );
+			$base_country  = wc_gzd_get_base_country();
+			$base_is_eu    = wc_gzd_base_country_is_eu();
+			$base_is_swiss = wc_gzd_base_country_is_swiss_vat_area();
+			$eu_countries  = ( isset( WC()->countries ) ) ? WC()->countries->get_european_union_countries() : array( $base_country );
 
 			$ship_to_countries = get_option( 'woocommerce_specific_ship_to_countries', array() );
 			$allowed_countries = get_option( 'woocommerce_specific_allowed_countries', array() );
@@ -950,12 +1042,40 @@ if ( ! class_exists( 'WC_GZD_Install' ) ) :
 				'woocommerce_gzd_hide_tax_rate_shop'   => \Vendidero\EUTaxHelper\Helper::oss_procedure_is_enabled() ? 'yes' : 'no',
 			);
 
-			if ( empty( $ship_to_countries ) ) {
-				$options['woocommerce_specific_ship_to_countries'] = $eu_countries;
-			}
+			if ( $base_is_swiss ) {
+				/**
+				 * Switzerland and Liechtenstein share the same VAT and customs area.
+				 * The EU geoblocking regulation does not apply to Swiss shops, sell to the DACH area by default.
+				 */
+				$dach_countries = array( 'CH', 'LI', 'DE', 'AT' );
 
-			if ( empty( $allowed_countries ) ) {
-				$options['woocommerce_specific_allowed_countries'] = array_merge( $eu_countries, array( 'NO', 'LI', 'IS' ) ); // EWR Geoblocking https://de.wikipedia.org/wiki/Verordnung_(EU)_2018/302_(Geoblocking)
+				if ( empty( $ship_to_countries ) ) {
+					$options['woocommerce_specific_ship_to_countries'] = $dach_countries;
+				}
+
+				if ( empty( $allowed_countries ) ) {
+					$options['woocommerce_specific_allowed_countries'] = $dach_countries;
+				}
+
+				$options = array_merge(
+					$options,
+					array(
+						'woocommerce_currency'           => 'CHF',
+						'woocommerce_currency_pos'       => 'left_space',
+						'woocommerce_price_thousand_sep' => "'",
+						'woocommerce_price_decimal_sep'  => '.',
+						'woocommerce_price_num_decimals' => 2,
+						'woocommerce_gzd_hide_tax_rate_shop' => 'no',
+					)
+				);
+			} else {
+				if ( empty( $ship_to_countries ) ) {
+					$options['woocommerce_specific_ship_to_countries'] = $eu_countries;
+				}
+
+				if ( empty( $allowed_countries ) ) {
+					$options['woocommerce_specific_allowed_countries'] = array_merge( $eu_countries, array( 'NO', 'LI', 'IS' ) ); // EWR Geoblocking https://de.wikipedia.org/wiki/Verordnung_(EU)_2018/302_(Geoblocking)
+				}
 			}
 
 			if ( $base_is_eu ) {

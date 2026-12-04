@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-27T13:28:07+00:00\n"
+"POT-Creation-Date: 2026-12-04T13:28:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -2029,7 +2029,7 @@ msgstr ""
 
 #: includes/abstracts/abstract-wc-gzd-product.php:1793
 #: includes/abstracts/abstract-wc-gzd-product.php:1803
-#: includes/wc-gzd-core-functions.php:649
+#: includes/wc-gzd-core-functions.php:764
 #: includes/wc-gzd-template-functions.php:1262
 #: includes/wc-gzd-template-functions.php:1269
 #: src/Blocks/Integrations/Cart.php:51
@@ -2053,7 +2053,7 @@ msgid "excl. VAT"
 msgstr ""
 
 #: includes/abstracts/abstract-wc-gzd-product.php:1795
-#: includes/wc-gzd-core-functions.php:649
+#: includes/wc-gzd-core-functions.php:764
 #, php-format
 msgid "incl. %s%% VAT"
 msgstr ""
@@ -2064,7 +2064,7 @@ msgid "excl. %s%% VAT"
 msgstr ""
 
 #: includes/abstracts/abstract-wc-gzd-product.php:1933
-#: includes/wc-gzd-core-functions.php:1440
+#: includes/wc-gzd-core-functions.php:1555
 #, php-format
 msgid "%1$s-Year guarantee from %2$s for model %3$s"
 msgstr ""
@@ -2327,7 +2327,7 @@ msgid "Insert key"
 msgstr ""
 
 #: includes/admin/class-wc-gzd-admin-setup-wizard.php:98
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:430
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:444
 msgid "Continue"
 msgstr ""
 
@@ -2398,75 +2398,68 @@ msgid "VAT"
 msgstr ""
 
 #: includes/admin/class-wc-gzd-admin-setup-wizard.php:197
+msgid "Let Germanized insert Swiss VAT rates."
+msgstr ""
+
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:197
 msgid "Let Germanized insert EU VAT rates."
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:206
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:220
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:323
 #: includes/admin/views/html-page-status-germanized.php:51
 msgid "Small-Enterprise-Regulation"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:207
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:324
-msgid "VAT based on &#167;19 UStG"
-msgstr ""
-
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:207
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:324
-#, php-format
-msgid "Enable this option if you have chosen to apply to <a href=\"%s\" target=\"_blank\">&#167;19 UStG</a>."
-msgstr ""
-
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:213
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:227
 #: includes/admin/settings/class-wc-gzd-settings-pointers.php:410
 #: includes/admin/settings/class-wc-gzd-settings-tab-doi.php:21
 msgid "Double Opt In"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:214
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:228
 #: includes/admin/settings/class-wc-gzd-settings-tab-doi.php:46
 msgid "Enable customer double opt in during registration."
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:214
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:228
 #, php-format
 msgid "Sends an email to the customer after registration to verify his account. <strong>By default unactivated customers will be deleted after 7 days</strong>. You may adjust your DOI <a href=\"%s\" target=\"_blank\">settings</a> accordingly."
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:220
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:234
 msgid "b2b exclusively?"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:221
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:235
 msgid "Are you selling b2b exclusively?"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:221
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:235
 msgid "Enable this option in case you are NOT selling to consumers. Enabling this option will disable placing the withdrawal button and EU legal guarantee labels."
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:227
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:241
 msgid "Virtual only?"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:228
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:242
 msgid "Are you selling virtual products only?"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:228
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:242
 msgid "Enable this option in case you are selling virtual products only. Enabling this option will disable EU legal guarantee labels."
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:243
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:257
 msgid "Setup"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:352
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:366
 msgid "Germanized &rsaquo; Setup Wizard"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:368
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:382
 #: includes/admin/class-wc-gzd-admin.php:856
 #: includes/admin/settings/abstract-wc-gzd-settings-tab.php:196
 #: includes/admin/settings/class-wc-gzd-settings-germanized.php:21
@@ -2476,11 +2469,11 @@ msgstr ""
 msgid "Germanized"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:371
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:385
 msgid "Skip Step"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin-setup-wizard.php:446
+#: includes/admin/class-wc-gzd-admin-setup-wizard.php:460
 msgid "Return to WP Admin"
 msgstr ""
 
@@ -2634,6 +2627,16 @@ msgstr ""
 #: includes/admin/class-wc-gzd-admin.php:1070
 #: includes/admin/meta-boxes/class-wc-germanized-meta-box-product-data-variable.php:582
 msgid "Inform your customers about product defects. This description will be shown on top of your product description and during cart/checkout."
+msgstr ""
+
+#: includes/admin/class-wc-gzd-admin.php:1263
+#, php-format
+msgid "VAT based on %s"
+msgstr ""
+
+#: includes/admin/class-wc-gzd-admin.php:1263
+#, php-format
+msgid "Enable this option in case you do not charge VAT as a small business according to <a href=\"%1$s\" target=\"_blank\">%2$s</a>."
 msgstr ""
 
 #: includes/admin/meta-boxes/class-wc-germanized-meta-box-product-data-variable.php:151
@@ -2941,7 +2944,7 @@ msgstr ""
 #: includes/api/class-wc-gzd-rest-products-controller.php:295
 #: includes/api/class-wc-gzd-rest-products-controller.php:699
 #: includes/compatibility/class-wc-gzd-compatibility-google-for-woocommerce.php:147
-#: includes/wc-gzd-core-functions.php:1169
+#: includes/wc-gzd-core-functions.php:1284
 msgid "GTIN"
 msgstr ""
 
@@ -2955,7 +2958,7 @@ msgstr ""
 #: includes/api/class-wc-gzd-rest-products-controller.php:301
 #: includes/api/class-wc-gzd-rest-products-controller.php:704
 #: includes/compatibility/class-wc-gzd-compatibility-google-for-woocommerce.php:156
-#: includes/wc-gzd-core-functions.php:1170
+#: includes/wc-gzd-core-functions.php:1285
 msgid "MPN"
 msgstr ""
 
@@ -3607,8 +3610,8 @@ msgid "Choose a delivery time that serves as fallback in case no delivery time w
 msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-pointers.php:263
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:536
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:548
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:537
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:549
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:489
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:560
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:655
@@ -4080,7 +4083,7 @@ msgid "Customize the layout of generated PDF files"
 msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-emails.php:172
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:361
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:362
 #: includes/api/class-wc-gzd-rest-customers-controller.php:138
 #: includes/api/class-wc-gzd-rest-customers-controller.php:151
 #: includes/api/class-wc-gzd-rest-orders-controller.php:142
@@ -4241,7 +4244,7 @@ msgid "This page should contain information regarding shipping methods that are 
 msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:199
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:510
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:511
 #: includes/wc-gzd-core-functions.php:429
 msgid "Review Authenticity"
 msgstr ""
@@ -4321,228 +4324,223 @@ msgstr ""
 msgid "You may want to adjust the small buisness notice text to meet your criteria."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:338
-#: includes/wc-gzd-core-functions.php:516
-msgid "Value added tax is not collected, as small businesses according to §19 (1) UStG."
-msgstr ""
-
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:362
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:363
 msgid "Add a title field to the address within checkout."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:374
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:375
 msgid "Validate street number"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:375
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:376
 msgid "Force the existence of a street number within the first address field."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:380
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:381
 msgid "Never"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:381
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:382
 msgid "Always"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:382
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:383
 msgid "Base country only"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:383
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:384
 msgid "EU countries only"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:394
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:395
 msgid "Disallow cancellations"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:395
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:396
 msgid "Don't allow customers to manually cancel orders."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:395
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:396
 msgid "By default payment methods like PayPal allow order cancellation by clicking the abort link. This option will stop customers from manually cancel orders."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:401
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:402
 msgid "Disallow gateway choosing"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:402
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:403
 msgid "Don't allow customers to change the payment gateway after ordering."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:402
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:403
 msgid "Customers paying through a gateway which allows later payment (e.g. PayPal) will find a link within their customer account which redirects them to a pay page. This page offers the possibility to choose another gateway than before which may lead to further problems e.g. additional gateway costs etc. which would require a new order submittal. This option makes sure the customer gets redirected directly to the gateways payment page, e.g. to PayPal."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:408
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:409
 msgid "Free shipping"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:409
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:410
 msgid "Force free shipping method if available."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:409
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:410
 msgid "By default WooCommerce will let customers choose other shipping methods than free shipping (if available). This option will force free shipping if available."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:416
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:417
 msgid "Exclude Methods"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:425
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:426
 msgid "Optionally choose methods which should be excluded from hiding when free shipping is available (e.g. express shipping options)."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:435
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:436
 #, php-format
 msgid "COD fee (%s)"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:443
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:444
 #, php-format
 msgid "COD forwarding fee (%s)"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:446
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:447
 msgid "Forwarding fee will be charged by the transport agent in addition to the cash of delivery fee e.g. DHL - tax free."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:477
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:478
 msgid "Add to Cart"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:478
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:479
 msgid "Show add to cart button on listings."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:482
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:483
 msgid "unset this option if you don't want to show the add to cart button within the product listings"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:485
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:486
 msgid "Link"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:486
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:487
 msgid "Link to product details page instead of add to cart within listings."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:490
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:491
 msgid "Decide whether you like to link to your product's details page instead of displaying an add to cart button within product listings."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:493
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:494
 msgid "Product Details Text"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:495
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:496
 msgid "Details"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:500
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:501
 msgid "If you have chosen to link to product details page instead of add to cart URL you may want to change the button text."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:512
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:513
 #, php-format
 msgid "Provide information on the authenticity of customer reviews. Learn more about the <a href=\"%1$s\">Omnibus-Policy</a>."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:517
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:518
 msgid "Overall notice"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:518
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:519
 msgid "Notify customers about the authenticity of overall product ratings."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:525
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:526
 msgid "Verified?"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:526
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:527
 msgid "Whether your current product ratings are verified, e.g. only verified owners were able to submit reviews."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:538
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:539
 #: includes/wc-gzd-product-functions.php:430
 msgid "{link}Verified overall ratings{/link}"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:544
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:556
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:545
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:557
 #, php-format
 msgid "Customize the format used to notify customers about the authenticity of the ratings. Use {link}{/link} as placeholders to link your <a href=\"%1$s\">review information page</a>."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:550
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:551
 #: includes/wc-gzd-product-functions.php:430
 msgid "{link}Unverified overall ratings{/link}"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:560
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:561
 msgid "Review notice"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:561
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:562
 msgid "Display an authenticity notice on a per-review basis."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:568
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:569
 msgid "Verified Format"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:570
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:571
 #: includes/wc-gzd-product-functions.php:455
 msgid "Verified purchase. {link}Find out more{/link}"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:575
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:586
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:576
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:587
 #, php-format
 msgid "Customize the format used to notify customers about the authenticity of the review. Use {link}{/link} as placeholders to link your <a href=\"%1$s\">review information page</a>."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:579
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:580
 msgid "Unverified Format"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:581
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:582
 #: includes/wc-gzd-product-functions.php:455
 msgid "Purchase not verified. {link}Find out more{/link}"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:606
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:607
 msgid "Checkout notice"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:607
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:608
 msgid "Show a checkout notice in case the current cart contains photovoltaic systems."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:607
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:608
 msgid "This note is only displayed if the zero tax rate is available, i.e. a delivery is made within Germany and a photovoltaic system exists in the current shopping cart."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:614
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:615
 msgid "Zero tax class"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:615
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:616
 #, php-format
 msgid "Choose your zero tax class to be applied for photovoltaic systems in case the customer confirmed the <a href=\"%s\">checkbox</a> related to §12 paragraph 3 UStG."
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:628
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:629
 msgid "Net price"
 msgstr ""
 
-#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:629
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:630
 msgid "Automatically charge the product's net price in case the customer is eligible for the zero tax rate."
 msgstr ""
 
@@ -4795,8 +4793,8 @@ msgid "Adjust the price range format e.g. for variable products. Use {min_price}
 msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:345
-#: includes/wc-gzd-core-functions.php:1142
-#: includes/wc-gzd-core-functions.php:1146
+#: includes/wc-gzd-core-functions.php:1257
+#: includes/wc-gzd-core-functions.php:1261
 msgid "{min_price} &ndash; {max_price}"
 msgstr ""
 
@@ -5067,7 +5065,7 @@ msgid "Taxes"
 msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-taxes.php:30
-#: includes/wc-gzd-core-functions.php:651
+#: includes/wc-gzd-core-functions.php:766
 msgid "VAT"
 msgstr ""
 
@@ -5789,15 +5787,15 @@ msgstr ""
 msgid "Discover professional version"
 msgstr ""
 
-#: includes/admin/views/setup/germanize.php:16
+#: includes/admin/views/setup/germanize.php:18
 msgid "Germany"
 msgstr ""
 
-#: includes/admin/views/setup/germanize.php:19
+#: includes/admin/views/setup/germanize.php:21
 msgid "Germanize WooCommerce"
 msgstr ""
 
-#: includes/admin/views/setup/germanize.php:23
+#: includes/admin/views/setup/germanize.php:25
 #, php-format
 msgid "Let Germanized prepare your WooCommerce installation for %s."
 msgstr ""
@@ -6412,7 +6410,7 @@ msgid "A minimum age of %s years is required for this order."
 msgstr ""
 
 #: includes/class-wc-gzd-checkout.php:1703
-#: includes/wc-gzd-core-functions.php:814
+#: includes/wc-gzd-core-functions.php:929
 msgid "Mr."
 msgstr ""
 
@@ -6711,75 +6709,85 @@ msgstr ""
 msgid "Please install WooCommerce before installing WooCommerce Germanized. Thank you!"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1005
-#: includes/class-wc-gzd-install.php:1057
+#: includes/class-wc-gzd-install.php:965
+#: packages/woocommerce-eu-tax-helper/src/Helper.php:617
+msgid "Reduced rate"
+msgstr ""
+
+#: includes/class-wc-gzd-install.php:970
+#: packages/woocommerce-eu-tax-helper/src/Helper.php:620
+msgid "Zero rate"
+msgstr ""
+
+#: includes/class-wc-gzd-install.php:1125
+#: includes/class-wc-gzd-install.php:1177
 msgctxt "Page slug"
 msgid "data-security"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1006
-#: includes/class-wc-gzd-install.php:1059
+#: includes/class-wc-gzd-install.php:1126
+#: includes/class-wc-gzd-install.php:1179
 msgctxt "Page title"
 msgid "Privacy Policy"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1010
+#: includes/class-wc-gzd-install.php:1130
 msgctxt "Page slug"
 msgid "imprint"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1011
+#: includes/class-wc-gzd-install.php:1131
 msgctxt "Page title"
 msgid "Imprint"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1015
+#: includes/class-wc-gzd-install.php:1135
 msgctxt "Page slug"
 msgid "terms"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1016
+#: includes/class-wc-gzd-install.php:1136
 msgctxt "Page title"
 msgid "Terms & Conditions"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1020
+#: includes/class-wc-gzd-install.php:1140
 msgctxt "Page slug"
 msgid "revocation"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1021
+#: includes/class-wc-gzd-install.php:1141
 msgctxt "Page title"
 msgid "Cancellation Policy"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1025
+#: includes/class-wc-gzd-install.php:1145
 msgctxt "Page slug"
 msgid "shipping-methods"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1026
+#: includes/class-wc-gzd-install.php:1146
 msgctxt "Page title"
 msgid "Shipping Methods"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1030
+#: includes/class-wc-gzd-install.php:1150
 msgctxt "Page slug"
 msgid "payment-methods"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1031
+#: includes/class-wc-gzd-install.php:1151
 msgctxt "Page title"
 msgid "Payment Methods"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1035
+#: includes/class-wc-gzd-install.php:1155
 #: includes/updates/woocommerce-gzd-update-3.9.3.php:15
 msgctxt "Page slug"
 msgid "review-authenticity"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1036
+#: includes/class-wc-gzd-install.php:1156
 #: includes/updates/woocommerce-gzd-update-3.9.3.php:16
 msgctxt "Page title"
 msgid "Review Authenticity"
@@ -8296,65 +8304,89 @@ msgstr ""
 msgid "EU Guarantee Labels"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:651
+#: includes/wc-gzd-core-functions.php:517
+msgid "We are not registered for VAT, therefore no VAT is charged."
+msgstr ""
+
+#: includes/wc-gzd-core-functions.php:520
+msgid "Value added tax is not collected, as small businesses according to §19 (1) UStG."
+msgstr ""
+
+#: includes/wc-gzd-core-functions.php:521
+msgid "VAT exempt due to the small business regulation according to § 6 (1) no. 27 UStG."
+msgstr ""
+
+#: includes/wc-gzd-core-functions.php:559
+msgid "§19 UStG"
+msgstr ""
+
+#: includes/wc-gzd-core-functions.php:563
+msgid "§ 6 (1) no. 27 UStG"
+msgstr ""
+
+#: includes/wc-gzd-core-functions.php:567
+msgid "Art. 10 MWSTG"
+msgstr ""
+
+#: includes/wc-gzd-core-functions.php:766
 #, php-format
 msgid "%s%% VAT"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:813
-#: includes/wc-gzd-core-functions.php:841
+#: includes/wc-gzd-core-functions.php:928
+#: includes/wc-gzd-core-functions.php:956
 msgctxt "title-option"
 msgid "None"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:815
-#: includes/wc-gzd-core-functions.php:835
+#: includes/wc-gzd-core-functions.php:930
+#: includes/wc-gzd-core-functions.php:950
 msgid "Ms."
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:816
-#: includes/wc-gzd-core-functions.php:841
+#: includes/wc-gzd-core-functions.php:931
+#: includes/wc-gzd-core-functions.php:956
 msgid "Mx"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1095
+#: includes/wc-gzd-core-functions.php:1210
 msgid "More variants available"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1159
-#: includes/wc-gzd-core-functions.php:1178
+#: includes/wc-gzd-core-functions.php:1274
+#: includes/wc-gzd-core-functions.php:1293
 msgctxt "eu-label-variant"
 msgid "Full"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1160
+#: includes/wc-gzd-core-functions.php:1275
 msgctxt "eu-label-variant"
 msgid "Preview"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1161
+#: includes/wc-gzd-core-functions.php:1276
 msgctxt "eu-label-variant"
 msgid "Link"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1171
+#: includes/wc-gzd-core-functions.php:1286
 msgid "SKU"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1179
+#: includes/wc-gzd-core-functions.php:1294
 msgctxt "eu-label-variant"
 msgid "Nested"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1317
+#: includes/wc-gzd-core-functions.php:1432
 msgid "Your legal guarantee rights: Minimum two-year legal guarantee protection for goods sold in the European Union."
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1324
-#: includes/wc-gzd-core-functions.php:1333
-#: includes/wc-gzd-core-functions.php:1336
-#: includes/wc-gzd-core-functions.php:1346
-#: includes/wc-gzd-core-functions.php:1349
+#: includes/wc-gzd-core-functions.php:1439
+#: includes/wc-gzd-core-functions.php:1448
+#: includes/wc-gzd-core-functions.php:1451
+#: includes/wc-gzd-core-functions.php:1461
+#: includes/wc-gzd-core-functions.php:1464
 #: build/cart.js:1
 #: build/checkout.js:1
 #: build/product-defect-description-frontend.js:1
@@ -8397,7 +8429,7 @@ msgstr ""
 msgid "Your legal guarantee rights"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1847
+#: includes/wc-gzd-core-functions.php:1962
 #, php-format
 msgctxt "defect-descriptions"
 msgid "%1$s (%2$s)"
@@ -8426,10 +8458,6 @@ msgstr ""
 msgid "Place order"
 msgstr ""
 
-#: packages/woocommerce-eu-tax-helper/src/Helper.php:617
-msgid "Reduced rate"
-msgstr ""
-
 #: packages/woocommerce-eu-tax-helper/src/Helper.php:618
 msgctxt "tax-helper-tax-class-name"
 msgid "Greater reduced rate"
@@ -8438,10 +8466,6 @@ msgstr ""
 #: packages/woocommerce-eu-tax-helper/src/Helper.php:619
 msgctxt "tax-helper-tax-class-name"
 msgid "Super reduced rate"
-msgstr ""
-
-#: packages/woocommerce-eu-tax-helper/src/Helper.php:620
-msgid "Zero rate"
 msgstr ""
 
 #: packages/woocommerce-eu-tax-helper/src/Helper.php:1196
@@ -9195,6 +9219,10 @@ msgstr ""
 
 #: templates/global/complaints.php:26
 msgid "Dispute Resolution in accordance with § 36 VSBG:"
+msgstr ""
+
+#: templates/global/complaints.php:28
+msgid "Alternative dispute resolution"
 msgstr ""
 
 #: templates/global/popover.php:29

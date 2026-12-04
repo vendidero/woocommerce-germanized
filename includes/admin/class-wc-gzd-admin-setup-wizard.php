@@ -170,7 +170,7 @@ if ( ! class_exists( 'WC_GZD_Admin_Setup_Wizard' ) ) :
 						'title'    => __( 'Settings', 'woocommerce-germanized' ),
 						'desc'     => __( 'Germanize WooCommerce settings (e.g. currency, tax display).', 'woocommerce-germanized' ),
 						'id'       => 'woocommerce_gzd_germanize_settings',
-						'default'  => ( wc_gzd_base_country_is_eu() && 'no' === get_option( 'woocommerce_gzd_updated_default_settings', 'no' ) ) ? 'yes' : 'no',
+						'default'  => ( ( wc_gzd_base_country_is_eu() || wc_gzd_base_country_is_swiss_vat_area() ) && 'no' === get_option( 'woocommerce_gzd_updated_default_settings', 'no' ) ) ? 'yes' : 'no',
 						'type'     => 'gzd_toggle',
 						'desc_tip' => __( 'In case you\'ve already adjusted your WooCommerce settings (tax display, currency, ship to countries etc) you should skip this option.', 'woocommerce-germanized' ),
 					),
@@ -194,17 +194,31 @@ if ( ! class_exists( 'WC_GZD_Admin_Setup_Wizard' ) ) :
 					),
 					array(
 						'title'   => _x( 'VAT', 'install', 'woocommerce-germanized' ),
-						'desc'    => __( 'Let Germanized insert EU VAT rates.', 'woocommerce-germanized' ),
+						'desc'    => wc_gzd_base_country_is_swiss_vat_area() ? __( 'Let Germanized insert Swiss VAT rates.', 'woocommerce-germanized' ) : __( 'Let Germanized insert EU VAT rates.', 'woocommerce-germanized' ),
 						'id'      => 'woocommerce_gzd_vat_rates',
-						'default' => wc_gzd_base_country_is_eu() ? 'yes' : 'no',
+						'default' => ( wc_gzd_base_country_is_eu() || wc_gzd_base_country_is_swiss_vat_area() ) ? 'yes' : 'no',
 						'type'    => 'gzd_toggle',
 					),
 				);
+
+				/**
+				 * The EU One Stop Shop procedure is not available for Swiss (and Liechtenstein) based shops.
+				 */
+				if ( wc_gzd_base_country_is_swiss_vat_area() ) {
+					$settings = array_values(
+						array_filter(
+							$settings,
+							function ( $setting ) {
+								return ! isset( $setting['id'] ) || ! in_array( $setting['id'], array( 'oss_use_oss_procedure', 'oss_enable_auto_observation' ), true );
+							}
+						)
+					);
+				}
 			} elseif ( 'settings' === $step ) {
 				$settings = array(
 					array(
 						'title'   => __( 'Small-Enterprise-Regulation', 'woocommerce-germanized' ),
-						'desc'    => __( 'VAT based on &#167;19 UStG', 'woocommerce-germanized' ) . '<div class="wc-gzd-additional-desc">' . sprintf( __( 'Enable this option if you have chosen to apply to <a href="%s" target="_blank">&#167;19 UStG</a>.', 'woocommerce-germanized' ), esc_url( 'http://www.gesetze-im-internet.de/ustg_1980/__19.html' ) ) . '</div>',
+						'desc'    => WC_GZD_Admin::instance()->get_small_business_setting_desc(),
 						'id'      => 'woocommerce_gzd_small_enterprise',
 						'default' => 'no',
 						'type'    => 'gzd_toggle',
