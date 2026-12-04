@@ -505,6 +505,112 @@ function wc_gzd_is_small_business() {
 	return 'yes' === get_option( 'woocommerce_gzd_small_enterprise' );
 }
 
+/**
+ * Default small business notices by country. Countries without
+ * a specific notice fall back to the German notice.
+ *
+ * @param bool $translate Whether to return translated notices or the original strings.
+ *
+ * @return string[]
+ */
+function wc_gzd_get_small_business_default_notices( $translate = true ) {
+	$swiss_notice = $translate ? __( 'We are not registered for VAT, therefore no VAT is charged.', 'woocommerce-germanized' ) : 'We are not registered for VAT, therefore no VAT is charged.';
+
+	return array(
+		'DE' => $translate ? __( 'Value added tax is not collected, as small businesses according to §19 (1) UStG.', 'woocommerce-germanized' ) : 'Value added tax is not collected, as small businesses according to §19 (1) UStG.',
+		'AT' => $translate ? __( 'VAT exempt due to the small business regulation according to § 6 (1) no. 27 UStG.', 'woocommerce-germanized' ) : 'VAT exempt due to the small business regulation according to § 6 (1) no. 27 UStG.',
+		'CH' => $swiss_notice,
+		'LI' => $swiss_notice,
+	);
+}
+
+/**
+ * @param string $country The country, defaults to the base country.
+ *
+ * @return string
+ */
+function wc_gzd_get_small_business_default_notice( $country = '' ) {
+	$country = empty( $country ) ? wc_gzd_get_base_country() : $country;
+	$notices = wc_gzd_get_small_business_default_notices();
+	$notice  = array_key_exists( $country, $notices ) ? $notices[ $country ] : $notices['DE'];
+
+	/**
+	 * Filter the default small business notice for a certain country.
+	 *
+	 * @param string $notice The default notice.
+	 * @param string $country The country.
+	 *
+	 * @since 4.2.2
+	 */
+	return apply_filters( 'woocommerce_gzd_small_business_default_notice', $notice, $country );
+}
+
+/**
+ * Returns the legal reference of the small business regulation for a certain country.
+ *
+ * @param string $country The country, defaults to the base country.
+ *
+ * @return array
+ */
+function wc_gzd_get_small_business_legal_reference( $country = '' ) {
+	$country    = empty( $country ) ? wc_gzd_get_base_country() : $country;
+	$references = array(
+		'DE' => array(
+			'title' => __( '§19 UStG', 'woocommerce-germanized' ),
+			'url'   => 'https://www.gesetze-im-internet.de/ustg_1980/__19.html',
+		),
+		'AT' => array(
+			'title' => __( '§ 6 (1) no. 27 UStG', 'woocommerce-germanized' ),
+			'url'   => 'https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6',
+		),
+		'CH' => array(
+			'title' => __( 'Art. 10 MWSTG', 'woocommerce-germanized' ),
+			'url'   => 'https://www.fedlex.admin.ch/eli/cc/2009/615/de#art_10',
+		),
+	);
+
+	$references['LI'] = $references['CH'];
+	$reference        = array_key_exists( $country, $references ) ? $references[ $country ] : $references['DE'];
+
+	/**
+	 * Filter the legal reference (title, url) of the small business regulation for a certain country.
+	 *
+	 * @param array $reference The reference containing title and url.
+	 * @param string $country The country.
+	 *
+	 * @since 4.2.2
+	 */
+	return apply_filters( 'woocommerce_gzd_small_business_legal_reference', $reference, $country );
+}
+
+/**
+ * Returns the (unfiltered) small business notice option value. In case the stored notice
+ * equals the untouched default of another country (e.g. the German default stored on install
+ * before the shop's base country was set) the default notice of the current base country is used instead.
+ *
+ * @return string
+ */
+function wc_gzd_get_small_business_notice_option_value() {
+	$default_notice = wc_gzd_get_small_business_default_notice();
+	$notice         = get_option( 'woocommerce_gzd_small_enterprise_text', false );
+
+	if ( false === $notice ) {
+		return $default_notice;
+	}
+
+	$notice = trim( $notice );
+
+	if ( ! empty( $notice ) && $notice !== $default_notice ) {
+		$defaults = array_merge( array_values( wc_gzd_get_small_business_default_notices() ), array_values( wc_gzd_get_small_business_default_notices( false ) ) );
+
+		if ( in_array( $notice, $defaults, true ) ) {
+			$notice = $default_notice;
+		}
+	}
+
+	return $notice;
+}
+
 function wc_gzd_get_small_business_notice() {
 	/**
 	 * Filter the (global) small business notice.
@@ -513,7 +619,16 @@ function wc_gzd_get_small_business_notice() {
 	 *
 	 * @since 1.0.0
 	 */
-	return apply_filters( 'woocommerce_gzd_small_business_notice', get_option( 'woocommerce_gzd_small_enterprise_text', __( 'Value added tax is not collected, as small businesses according to §19 (1) UStG.', 'woocommerce-germanized' ) ) );
+	return apply_filters( 'woocommerce_gzd_small_business_notice', wc_gzd_get_small_business_notice_option_value() );
+}
+
+/**
+ * Whether the base country belongs to the Swiss VAT area (Switzerland and Liechtenstein).
+ *
+ * @return bool
+ */
+function wc_gzd_base_country_is_swiss_vat_area() {
+	return in_array( wc_gzd_get_base_country(), array( 'CH', 'LI' ), true );
 }
 
 function wc_gzd_get_differential_taxation_mark() {

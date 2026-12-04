@@ -321,7 +321,7 @@ class WC_GZD_Settings_Tab_General extends WC_GZD_Settings_Tab {
 
 			array(
 				'title'   => __( 'Small-Enterprise-Regulation', 'woocommerce-germanized' ),
-				'desc'    => __( 'VAT based on &#167;19 UStG', 'woocommerce-germanized' ) . '<div class="wc-gzd-additional-desc">' . sprintf( __( 'Enable this option if you have chosen to apply to <a href="%s" target="_blank">&#167;19 UStG</a>.', 'woocommerce-germanized' ), esc_url( 'http://www.gesetze-im-internet.de/ustg_1980/__19.html' ) ) . '</div>',
+				'desc'    => WC_GZD_Admin::instance()->get_small_business_setting_desc(),
 				'id'      => 'woocommerce_gzd_small_enterprise',
 				'default' => 'no',
 				'type'    => 'gzd_toggle',
@@ -335,7 +335,8 @@ class WC_GZD_Settings_Tab_General extends WC_GZD_Settings_Tab {
 				'custom_attributes' => array(
 					'data-show_if_woocommerce_gzd_small_enterprise' => '',
 				),
-				'default'           => __( 'Value added tax is not collected, as small businesses according to §19 (1) UStG.', 'woocommerce-germanized' ),
+				'default'           => wc_gzd_get_small_business_default_notice(),
+				'value'             => wc_gzd_get_small_business_notice_option_value(),
 				'css'               => 'width:100%; height: 50px;',
 			),
 

@@ -1257,6 +1257,12 @@ class WC_GZD_Admin {
 		update_option( 'woocommerce_prices_include_tax', 'yes' );
 	}
 
+	public function get_small_business_setting_desc() {
+		$reference = wc_gzd_get_small_business_legal_reference();
+
+		return sprintf( __( 'VAT based on %s', 'woocommerce-germanized' ), esc_html( $reference['title'] ) ) . '<div class="wc-gzd-additional-desc">' . sprintf( __( 'Enable this option in case you do not charge VAT as a small business according to <a href="%1$s" target="_blank">%2$s</a>.', 'woocommerce-germanized' ), esc_url( $reference['url'] ), esc_html( $reference['title'] ) ) . '</div>';
+	}
+
 	public function enable_small_business_options() {
 		// Update woocommerce options to not show tax
 		update_option( 'woocommerce_calc_taxes', 'no' );

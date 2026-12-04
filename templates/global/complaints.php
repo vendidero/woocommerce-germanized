@@ -12,7 +12,7 @@
  *
  * @see https://github.com/vendidero/woocommerce-germanized/wiki/Overriding-Germanized-Templates
  * @package Germanized/Templates
- * @version 4.1.0
+ * @version 4.2.2
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -22,8 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php if ( 'AT' === wc_gzd_get_base_country() ) : ?>
 		<h3><?php esc_html_e( 'Information pursuant to § 19 (3) AStG', 'woocommerce-germanized' ); ?></h3>
 		<p><?php esc_html_e( 'Alternative Dispute Resolution Act - Online stores', 'woocommerce-germanized' ); ?></p>
-	<?php else : ?>
+	<?php elseif ( 'DE' === wc_gzd_get_base_country() ) : ?>
 		<h3><?php esc_html_e( 'Dispute Resolution in accordance with § 36 VSBG:', 'woocommerce-germanized' ); ?></h3>
+	<?php else : ?>
+		<h3><?php esc_html_e( 'Alternative dispute resolution', 'woocommerce-germanized' ); ?></h3>
 	<?php endif; ?>
 <?php endif; ?>
 
