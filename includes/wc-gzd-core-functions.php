@@ -373,6 +373,104 @@ function wc_gzd_maybe_mask_ip_address( $ip ) {
 	return current_user_can( 'manage_options' ) ? $ip : preg_replace( '/(?!\d{1,3}\.\d{1,3}\.)\d/', '*', $ip );
 }
 
+/**
+ * Returns the user meta key used to store the (pending) DOI activation code.
+ * Within a multisite the activation code is stored per site (similar to Woo's site user meta)
+ * to prevent an activation pending on one site from affecting other sites of the network.
+ * Single sites keep using the (legacy) global meta key.
+ *
+ * @param int|null $blog_id The blog id, defaults to the current blog.
+ *
+ * @return string
+ */
+function wc_gzd_get_customer_activation_meta_key( $blog_id = null ) {
+	global $wpdb;
+
+	$meta_key = '_woocommerce_activation';
+
+	if ( is_multisite() ) {
+		$blog_id  = is_null( $blog_id ) ? get_current_blog_id() : absint( $blog_id );
+		$meta_key = $meta_key . '_' . rtrim( $wpdb->get_blog_prefix( $blog_id ), '_' );
+	}
+
+	return $meta_key;
+}
+
+/**
+ * Returns the legacy (network-wide) activation meta key.
+ *
+ * @return string
+ */
+function wc_gzd_get_customer_legacy_activation_meta_key() {
+	return '_woocommerce_activation';
+}
+
+/**
+ * Returns the meta keys which may contain a (pending) activation code for the current site,
+ * e.g. the site-specific key and the legacy, global key within a multisite.
+ *
+ * @return string[]
+ */
+function wc_gzd_get_customer_activation_meta_keys() {
+	return array_values( array_unique( array( wc_gzd_get_customer_activation_meta_key(), wc_gzd_get_customer_legacy_activation_meta_key() ) ) );
+}
+
+/**
+ * Returns the (pending) activation code of a customer for the current site.
+ * Falls back to the legacy, global activation code within a multisite.
+ *
+ * @param int $user_id
+ *
+ * @return string
+ */
+function wc_gzd_get_customer_activation_code( $user_id ) {
+	$activation_code = '';
+
+	foreach ( wc_gzd_get_customer_activation_meta_keys() as $meta_key ) {
+		$activation_code = (string) get_user_meta( $user_id, $meta_key, true );
+
+		if ( ! empty( $activation_code ) ) {
+			break;
+		}
+	}
+
+	return $activation_code;
+}
+
+/**
+ * Stores a (pending) activation code for the current site.
+ *
+ * @param int $user_id
+ * @param string $activation_code
+ *
+ * @return void
+ */
+function wc_gzd_update_customer_activation_code( $user_id, $activation_code ) {
+	$meta_key = wc_gzd_get_customer_activation_meta_key();
+
+	update_user_meta( $user_id, $meta_key, $activation_code );
+
+	/**
+	 * Remove the legacy, global code in favor of the site-specific one.
+	 */
+	if ( wc_gzd_get_customer_legacy_activation_meta_key() !== $meta_key ) {
+		delete_user_meta( $user_id, wc_gzd_get_customer_legacy_activation_meta_key() );
+	}
+}
+
+/**
+ * Deletes the (pending) activation code(s) for the current site, e.g. after the customer has been activated.
+ *
+ * @param int $user_id
+ *
+ * @return void
+ */
+function wc_gzd_delete_customer_activation_code( $user_id ) {
+	foreach ( wc_gzd_get_customer_activation_meta_keys() as $meta_key ) {
+		delete_user_meta( $user_id, $meta_key );
+	}
+}
+
 function wc_gzd_is_customer_activated( $user_id = '' ) {
 	if ( is_a( $user_id, 'WP_User' ) ) {
 		$user_id = $user_id->ID;
@@ -386,7 +484,7 @@ function wc_gzd_is_customer_activated( $user_id = '' ) {
 		return false;
 	}
 
-	return ( get_user_meta( $user_id, '_woocommerce_activation', true ) ? false : true );
+	return ( wc_gzd_get_customer_activation_code( $user_id ) ? false : true );
 }
 
 function wc_gzd_customer_has_pending_email_change( $user_id = '' ) {

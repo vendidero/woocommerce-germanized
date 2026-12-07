@@ -103,7 +103,7 @@ class WC_GZD_Admin_Customer {
 	public function profile_save_activation_field( $user_id ) {
 		if ( current_user_can( 'manage_woocommerce' ) ) {
 			if ( isset( $_POST['_woocommerce_activation'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-				delete_user_meta( $user_id, '_woocommerce_activation' );
+				wc_gzd_delete_customer_activation_code( $user_id );
 				delete_user_meta( $user_id, '_woocommerce_gzd_pending_email_change' );
 			}
 		}

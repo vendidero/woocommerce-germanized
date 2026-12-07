@@ -43,6 +43,11 @@ class WC_GZD_Customer_Helper {
 		// Add Title to formatted my account address
 		add_filter( 'woocommerce_my_account_my_address_formatted_address', array( $this, 'set_user_address' ), 10, 3 );
 
+		// Remove site-specific activation codes in case a user is removed from a site
+		if ( is_multisite() ) {
+			add_action( 'remove_user_from_blog', array( $this, 'delete_site_activation_code' ), 10, 2 );
+		}
+
 		if ( $this->is_double_opt_in_enabled() ) {
 			// Check for customer activation
 			add_action( 'template_redirect', array( $this, 'customer_account_activation_check' ) );
@@ -705,7 +710,7 @@ class WC_GZD_Customer_Helper {
 	}
 
 	protected function seconds_since_last_key( $user_id ) {
-		$customer_activation = get_user_meta( $user_id, '_woocommerce_activation', true );
+		$customer_activation = wc_gzd_get_customer_activation_code( $user_id );
 
 		if ( empty( $customer_activation ) ) {
 			return null;
@@ -869,20 +874,14 @@ class WC_GZD_Customer_Helper {
 							'inclusive' => true,
 						),
 					),
-					'meta_query'   => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-						array(
-							'key'     => '_woocommerce_activation',
-							'compare' => '!=',
-							'value'   => '',
-						),
-					),
+					'meta_query'   => $this->get_activation_meta_query( '', '!=' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 				)
 			);
 
 			$user_ids = array_map( 'absint', (array) $user_query->get_results() );
 
 			foreach ( $user_ids as $user_id ) {
-				$activation_meta = get_user_meta( $user_id, '_woocommerce_activation', true );
+				$activation_meta = wc_gzd_get_customer_activation_code( $user_id );
 				$user            = get_userdata( $user_id );
 				$deleted         = false;
 
@@ -897,7 +896,7 @@ class WC_GZD_Customer_Helper {
 					 * @since 1.0.0
 					 */
 					if ( apply_filters( 'woocommerce_gzd_delete_unactivated_customer', true, $user ) ) {
-						$deleted = wp_delete_user( $user_id );
+						$deleted = $this->delete_unactivated_user( $user_id );
 					}
 				}
 
@@ -920,6 +919,73 @@ class WC_GZD_Customer_Helper {
 		if ( $has_more && ! wp_next_scheduled( 'woocommerce_gzd_customer_cleanup', array( $offset ) ) ) {
 			wp_schedule_single_event( time() + 5 * MINUTE_IN_SECONDS, 'woocommerce_gzd_customer_cleanup', array( $offset ) );
 		}
+	}
+
+	/**
+	 * Builds a meta query matching the (site-specific and legacy) activation meta keys.
+	 *
+	 * @param string $value
+	 * @param string $compare
+	 *
+	 * @return array
+	 */
+	protected function get_activation_meta_query( $value, $compare = '=' ) {
+		$meta_query = array( 'relation' => 'OR' );
+
+		foreach ( wc_gzd_get_customer_activation_meta_keys() as $meta_key ) {
+			$meta_query[] = array(
+				'key'     => $meta_key,
+				'value'   => $value,
+				'compare' => $compare,
+			);
+		}
+
+		return $meta_query;
+	}
+
+	/**
+	 * Delete the site-specific activation code in case a user is removed from a site.
+	 *
+	 * @param int $user_id
+	 * @param int $blog_id
+	 */
+	public function delete_site_activation_code( $user_id, $blog_id ) {
+		delete_user_meta( $user_id, wc_gzd_get_customer_activation_meta_key( $blog_id ) );
+	}
+
+	/**
+	 * Delete an unactivated user. Within a multisite, wp_delete_user() only removes the user
+	 * from the current site (capabilities), leaving a role-less user (incl. activation meta) behind
+	 * which would never be found by the cleanup again. Delete the user from the network
+	 * in case the user does not belong to any other site.
+	 *
+	 * @param int $user_id
+	 *
+	 * @return bool
+	 */
+	protected function delete_unactivated_user( $user_id ) {
+		$deleted = wp_delete_user( $user_id );
+
+		if ( $deleted && is_multisite() ) {
+			$blogs = get_blogs_of_user( $user_id, true );
+
+			/**
+			 * Filters whether an unactivated user, removed from the current site,
+			 * should be deleted from the network in case the user does not belong to any other site.
+			 *
+			 * @param bool $delete Whether to delete the user from the network.
+			 * @param int $user_id The user id.
+			 *
+			 * @since 4.2.2
+			 */
+			if ( empty( $blogs ) && apply_filters( 'woocommerce_gzd_delete_unactivated_customer_from_network', true, $user_id ) ) {
+				require_once ABSPATH . 'wp-admin/includes/ms.php';
+
+				wpmu_delete_user( $user_id );
+			}
+		}
+
+		return $deleted;
 	}
 
 	public function send_password_reset_link_instead_of_passwords() {
@@ -1025,13 +1091,7 @@ class WC_GZD_Customer_Helper {
 				array(
 					'role__in'   => $roles,
 					'number'     => 1,
-					'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-						array(
-							'key'     => '_woocommerce_activation',
-							'value'   => $activation_code,
-							'compare' => '=',
-						),
-					),
+					'meta_query' => $this->get_activation_meta_query( $activation_code ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 				),
 				$activation_code,
 				$login
@@ -1049,7 +1109,7 @@ class WC_GZD_Customer_Helper {
 
 		if ( ! empty( $user_query->results ) ) {
 			foreach ( $user_query->results as $user ) {
-				$current_user_key = get_user_meta( $user->ID, '_woocommerce_activation', true );
+				$current_user_key = wc_gzd_get_customer_activation_code( $user->ID );
 
 				/**
 				 * Additional security check in case the WP_User_Query returned a wrong result set.
@@ -1121,7 +1181,7 @@ class WC_GZD_Customer_Helper {
 						$this->link_customer_past_orders( $user->ID );
 					}
 
-					delete_user_meta( $user->ID, '_woocommerce_activation' );
+					wc_gzd_delete_customer_activation_code( $user->ID );
 					delete_user_meta( $user->ID, '_woocommerce_gzd_pending_email_change' );
 					delete_user_meta( $user->ID, '_gzd_activation_email_sent' );
 
@@ -1222,7 +1282,7 @@ class WC_GZD_Customer_Helper {
 			}
 		}
 
-		delete_user_meta( $user_id, '_woocommerce_activation' );
+		wc_gzd_delete_customer_activation_code( $user_id );
 
 		$activation_code     = $this->get_customer_activation_meta( $user_id, true );
 		$user_activation_url = $this->get_customer_activation_url( $activation_code );
@@ -1323,7 +1383,7 @@ class WC_GZD_Customer_Helper {
 		}
 
 		// If meta does already exist - return activation code
-		if ( ! $force_new && ( $activation = get_user_meta( $customer_id, '_woocommerce_activation', true ) ) ) {
+		if ( ! $force_new && ( $activation = wc_gzd_get_customer_activation_code( $customer_id ) ) ) {
 			return $activation;
 		}
 
@@ -1335,7 +1395,7 @@ class WC_GZD_Customer_Helper {
 
 		$user_activation = time() . ':' . $this->get_hash( $key ) . ':' . base64_encode( $customer_id ) . ':' . $email_hash; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 
-		update_user_meta( $customer_id, '_woocommerce_activation', $user_activation );
+		wc_gzd_update_customer_activation_code( $customer_id, $user_activation );
 
 		return $user_activation;
 	}
