@@ -291,7 +291,7 @@ class WC_GZD_Checkout {
 				 * If checkout data is available - force overriding
 				 */
 				if ( $this->checkout_data ) {
-					if ( isset( $_POST['woocommerce-process-checkout-nonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+					if ( $this->is_checkout_submit_request() ) {
 						$value = isset( $this->checkout_data[ $key ] ) ? $this->checkout_data[ $key ] : WC()->checkout()->get_value( $key );
 					} else {
 						$value = isset( $this->checkout_data[ $key ] ) ? $this->checkout_data[ $key ] : null;
@@ -330,7 +330,7 @@ class WC_GZD_Checkout {
 			} elseif ( is_array( $_POST['post_data'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 				$this->checkout_data = wc_clean( wp_unslash( $_POST['post_data'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			}
-		} elseif ( isset( $_POST['woocommerce-process-checkout-nonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		} elseif ( $this->is_checkout_submit_request() ) {
 			/**
 			 * get_posted_data() does only include core Woo data, no third-party data included.
 			 * Prevent calling get_posted_data() before fields were loaded to prevent infinite loops.
@@ -339,6 +339,19 @@ class WC_GZD_Checkout {
 				$this->checkout_data = WC()->checkout()->get_posted_data();
 			}
 		}
+	}
+
+	/**
+	 * Whether the current request is a (classic) checkout form submit. WooCommerce accepts the legacy _wpnonce field
+	 * (e.g. used by outdated checkout/payment.php theme overrides or the Germanized order submit template) besides the
+	 * woocommerce-process-checkout-nonce field and fires woocommerce_checkout_process after verifying the nonce.
+	 *
+	 * @return bool
+	 */
+	public function is_checkout_submit_request() {
+		$is_submit = isset( $_POST['woocommerce-process-checkout-nonce'] ) || did_action( 'woocommerce_checkout_process' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+		return (bool) apply_filters( 'woocommerce_gzd_is_checkout_submit_request', $is_submit );
 	}
 
 	/**
@@ -364,7 +377,7 @@ class WC_GZD_Checkout {
 
 			if ( is_array( $this->checkout_data ) && isset( $this->checkout_data[ $key ] ) ) {
 				$value = $this->checkout_data[ $key ];
-			} elseif ( isset( $_POST['woocommerce-process-checkout-nonce'], $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			} elseif ( $this->is_checkout_submit_request() && isset( $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 				$value = wc_clean( wp_unslash( $_POST[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			}
 		}
