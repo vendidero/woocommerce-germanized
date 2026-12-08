@@ -33,6 +33,10 @@
     flex-wrap: wrap;
 
     .wc-gzd-block-mini-cart-notices__notice {
+      &[hidden] {
+        display: none !important;
+      }
+
       &::after {
         content: "\00a0";
       }
