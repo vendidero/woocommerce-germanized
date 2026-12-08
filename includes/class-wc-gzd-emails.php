@@ -47,7 +47,19 @@ class WC_GZD_Emails {
 		add_action( 'woocommerce_order_status_changed', array( $this, 'maybe_restore_confirmation_email_sending' ), 1000, 4 );
 		add_filter( 'woocommerce_allow_send_queued_transactional_email', array( $this, 'maybe_prevent_queued_confirmation_email_sending' ), 10, 3 );
 
-		add_action( 'woocommerce_email', array( $this, 'email_hooks' ), 0, 1 );
+		/**
+		 * The woocommerce_email hook fires only once, while the mailer is being constructed.
+		 * Some plugins load the mailer before Germanized is initialized (init, priority 0) - make sure
+		 * to register the email hooks (e.g. legal page attachments) in that case too.
+		 */
+		if ( did_action( 'woocommerce_email' ) && function_exists( 'WC' ) ) {
+			$this->email_hooks( WC()->mailer() );
+			$this->init_bcc_field( WC()->mailer() );
+		} else {
+			add_action( 'woocommerce_email', array( $this, 'email_hooks' ), 0, 1 );
+			add_action( 'woocommerce_email', array( $this, 'init_bcc_field' ), 10, 1 );
+		}
+
 		add_filter( 'wc_get_template', array( $this, 'maybe_set_current_email_instance' ), 1000, 3 );
 		add_filter( 'woocommerce_email_actions', array( $this, 'register_custom_email_actions' ), 10 );
 
@@ -175,7 +187,6 @@ class WC_GZD_Emails {
 			);
 		}
 
-		add_action( 'woocommerce_email', array( $this, 'init_bcc_field' ), 10, 1 );
 		add_filter( 'woocommerce_email_headers', array( $this, 'add_bcc_email_headers' ), 10, 4 );
 		add_filter( 'woocommerce_email_footer_text', array( $this, 'reset_email_instance' ), 1000 );
 
