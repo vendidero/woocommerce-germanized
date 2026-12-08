@@ -21,7 +21,6 @@
     "lint:css": "wp-scripts lint-style",
     "lint:js": "wp-scripts lint-js",
     "packages-update": "wp-scripts packages-update",
-    "plugin-zip": "wp-scripts plugin-zip",
     "start": "wp-scripts start",
     "deploy": "sh ./bin/deploy.sh",
     "package-plugin": "./bin/build-plugin-zip.sh",
@@ -31,6 +30,7 @@
   "devDependencies": {
     "@woocommerce/dependency-extraction-webpack-plugin": "^5.1.0",
     "@woocommerce/eslint-plugin": "^4.0.0",
+    "@wordpress/dependency-extraction-webpack-plugin": "^7.3.0",
     "@wordpress/prettier-config": "^5.1.0",
     "@wordpress/scripts": "^37.1.0",
     "copy-webpack-plugin": "^14.0.0",
@@ -66,6 +66,9 @@
     "js-yaml@>=5.0.0 <5.5.0": "^5.5.0",
     "katex": "^0.19.1",
     "minimatch@>=7.0.0 <11.0.1": "^11.0.5",
+    "npm-packlist": {
+      "glob": "^14.0.6"
+    },
     "serialize-javascript": "^7.1.4",
     "smol-toml": "^1.9.1"
   }
