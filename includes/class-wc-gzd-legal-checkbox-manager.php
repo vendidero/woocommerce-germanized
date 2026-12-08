@@ -104,6 +104,30 @@ class WC_GZD_Legal_Checkbox_Manager {
 		return $send;
 	}
 
+	/**
+	 * Withdraw the review reminder consent for a certain order. Germanized Pro stores the consent
+	 * within the _checkbox_review_reminder meta key which takes precedence over the legacy
+	 * _review_reminder_opted_in meta key - update both to make sure the withdrawal is respected.
+	 *
+	 * @param WC_Order $order
+	 *
+	 * @return void
+	 */
+	public function withdraw_review_reminder_consent( $order ) {
+		$order->update_meta_data( '_review_reminder_opted_in', 'no' );
+		$order->update_meta_data( '_checkbox_review_reminder', 'no' );
+		$order->save();
+
+		/**
+		 * Fires after a customer withdrew the review reminder consent for an order.
+		 *
+		 * @param WC_Order $order The order.
+		 *
+		 * @since 4.2.2
+		 */
+		do_action( 'woocommerce_gzd_review_reminder_consent_withdrawn', $order );
+	}
+
 	public function cancel_review_reminder_check() {
 		if ( isset( $_GET['cancel_review_reminder'] ) && isset( $_GET['order_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$order_id = absint( $_GET['order_id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -112,8 +136,7 @@ class WC_GZD_Legal_Checkbox_Manager {
 			if ( ! empty( $code ) && ! empty( $order_id ) ) {
 				if ( $order = wc_get_order( $order_id ) ) {
 					if ( $order->get_id() === $order_id && ! empty( $order->get_order_key() ) && hash_equals( $order->get_order_key(), $code ) ) {
-						$order->update_meta_data( '_review_reminder_opted_in', 'no' );
-						$order->save();
+						$this->withdraw_review_reminder_consent( $order );
 
 						if ( function_exists( 'wc_add_notice' ) ) {
 							wc_add_notice( __( 'You have successfully unsubscribed from receiving review reminders.', 'woocommerce-germanized' ) );
