@@ -491,6 +491,12 @@ final class Checkout {
 				'context'     => array( 'view', 'edit' ),
 				'readonly'    => true,
 			),
+			'mini_cart_show_shipping_costs_notice'       => array(
+				'description' => __( 'Whether to show the shipping costs notice within the mini cart or not.', 'woocommerce-germanized' ),
+				'type'        => 'boolean',
+				'context'     => array( 'view', 'edit' ),
+				'readonly'    => true,
+			),
 			'checkboxes'                                 => array(
 				'description' => __( 'List of cart checkboxes.', 'woocommerce-germanized' ),
 				'type'        => 'array',
@@ -633,11 +639,12 @@ final class Checkout {
 			'woocommerce_gzd_checkout_block_cart_api_data',
 			array(
 				'applies_for_photovoltaic_system_vat_exempt' => wc_gzd_cart_applies_for_photovoltaic_system_vat_exemption(),
-				'needs_legal_guarantee'           => wc_gzd_cart_needs_legal_guarantee(),
-				'photovoltaic_system_law_details' => wc_gzd_cart_get_photovoltaic_systems_law_details(),
-				'checkboxes'                      => $checkboxes_for_api,
-				'shipping_costs_notice'           => wc_gzd_get_shipping_costs_text(),
-				'direct_debit'                    => array(
+				'needs_legal_guarantee'                => wc_gzd_cart_needs_legal_guarantee(),
+				'photovoltaic_system_law_details'      => wc_gzd_cart_get_photovoltaic_systems_law_details(),
+				'checkboxes'                           => $checkboxes_for_api,
+				'shipping_costs_notice'                => wc_gzd_get_shipping_costs_text(),
+				'mini_cart_show_shipping_costs_notice' => wc()->cart ? woocommerce_gzd_mini_cart_show_shipping_costs_notice() : false,
+				'direct_debit'                         => array(
 					'holder' => '',
 					'iban'   => '',
 					'bic'    => '',

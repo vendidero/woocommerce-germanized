@@ -210,6 +210,28 @@ final class Assets {
 	}
 
 	/**
+	 * Registers a script module (e.g. an Interactivity API store) according to `wp_register_script_module`.
+	 * Module dependencies (e.g. @wordpress/interactivity) are read from the generated .asset.php file.
+	 *
+	 * @param string $id           Unique module identifier, e.g. woocommerce-germanized/mini-cart.
+	 * @param string $relative_src Relative url for the module to the path from plugin root.
+	 * @param array  $dependencies Optional. Additional module dependencies.
+	 *
+	 * @return bool
+	 */
+	public function register_script_module( $id, $relative_src, $dependencies = array() ) {
+		if ( ! function_exists( 'wp_register_script_module' ) ) {
+			return false;
+		}
+
+		$script_data = $this->get_script_data( $relative_src, $dependencies );
+
+		wp_register_script_module( $id, $script_data['src'], $script_data['dependencies'], $script_data['version'] );
+
+		return true;
+	}
+
+	/**
 	 * Returns the appropriate asset path for current builds.
 	 *
 	 * @param   string $filename  Filename for asset path (without extension).
