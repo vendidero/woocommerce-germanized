@@ -44,5 +44,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php esc_html_e( 'Unpaid only', 'woocommerce-germanized' ); ?>
 			<input type="checkbox" name="sepa_unpaid_only" value="1"/>
 		</label>
+		<label>
+			<?php esc_html_e( 'Not yet exported only', 'woocommerce-germanized' ); ?>
+			<input type="checkbox" name="sepa_not_exported_only" value="1" checked="checked" autocomplete="off"/>
+		</label>
 	</li>
 </ul>

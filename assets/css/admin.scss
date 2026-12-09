@@ -399,6 +399,13 @@ table.wc-gzd-tax-example tr th:first-child, table.wc-gzd-tax-example tr td:first
   float: right;
 }
 
+// Match the style of the WooCommerce customer links (e.g. Profile)
+#order_data .order_data_column a.wc-gzd-direct-debit-load-customer-data {
+  margin: 0 0 0 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
 #order_data .order_data_column a.download_sepa_xml::after {
   font-family: Dashicons;
   content: '\f546';
@@ -413,7 +420,7 @@ table.wc-gzd-tax-example tr th:first-child, table.wc-gzd-tax-example tr td:first
   -webkit-font-smoothing: antialiased;
 }
 
-#order_data .order_data_column ._direct_debit_holder_field, #order_data .order_data_column ._direct_debit_iban_field, #order_data .order_data_column ._direct_debit_bic_field, #order_data .order_data_column ._direct_debit_mandate_id_field {
+#order_data .order_data_column ._direct_debit_holder_field, #order_data .order_data_column ._direct_debit_iban_field, #order_data .order_data_column ._direct_debit_bic_field, #order_data .order_data_column ._direct_debit_mandate_id_field, #order_data .order_data_column ._direct_debit_mandate_type_field, #order_data .order_data_column ._direct_debit_mandate_date_field {
   clear: left;
   width: 100% !important;
 }

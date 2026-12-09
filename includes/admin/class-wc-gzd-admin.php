@@ -919,6 +919,22 @@ class WC_GZD_Admin {
 			)
 		);
 
+		wp_register_script( 'wc-gzd-admin-direct-debit', $gzd->get_assets_build_url( 'static/admin-direct-debit.js' ), array( 'jquery', 'jquery-blockui' ), WC_GERMANIZED_VERSION, true );
+
+		wp_localize_script(
+			'wc-gzd-admin-direct-debit',
+			'wc_gzd_admin_direct_debit_params',
+			array(
+				'ajax_url'                  => admin_url( 'admin-ajax.php' ),
+				'i18n_no_customer'          => __( 'Please choose a customer first.', 'woocommerce-germanized' ),
+				'i18n_confirm_override'     => __( 'Override the current SEPA data with the data of the customer?', 'woocommerce-germanized' ),
+				/* translators: %s: order id */
+				'i18n_loaded_from_order'    => __( 'SEPA data loaded from #%s. Please make sure the mandate covers this order.', 'woocommerce-germanized' ),
+				'i18n_loaded_from_customer' => __( 'Account data loaded from the customer. Please add the mandate details.', 'woocommerce-germanized' ),
+				'i18n_error'                => __( 'The SEPA data could not be loaded.', 'woocommerce-germanized' ),
+			)
+		);
+
 		wp_localize_script(
 			'wc-gzd-admin',
 			'wc_gzd_admin_params',
@@ -953,6 +969,17 @@ class WC_GZD_Admin {
 
 		if ( function_exists( 'wc_get_screen_ids' ) && in_array( $screen->id, wc_get_screen_ids(), true ) ) {
 			wp_enqueue_script( 'wc-gzd-admin' );
+		}
+
+		$order_screen_ids = array( 'shop_order', 'shop_subscription' );
+
+		if ( function_exists( 'wc_get_page_screen_id' ) ) {
+			$order_screen_ids[] = wc_get_page_screen_id( 'shop-order' );
+			$order_screen_ids[] = wc_get_page_screen_id( 'shop_subscription' );
+		}
+
+		if ( in_array( $screen->id, $order_screen_ids, true ) ) {
+			wp_enqueue_script( 'wc-gzd-admin-direct-debit' );
 		}
 
 		/**

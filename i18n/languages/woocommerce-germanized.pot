@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-04T13:28:43+00:00\n"
+"POT-Creation-Date: 2026-12-09T12:26:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -2029,13 +2029,13 @@ msgstr ""
 
 #: includes/abstracts/abstract-wc-gzd-product.php:1793
 #: includes/abstracts/abstract-wc-gzd-product.php:1803
-#: includes/wc-gzd-core-functions.php:764
+#: includes/wc-gzd-core-functions.php:862
 #: includes/wc-gzd-template-functions.php:1262
 #: includes/wc-gzd-template-functions.php:1269
 #: src/Blocks/Integrations/Cart.php:51
 #: src/Blocks/Integrations/Checkout.php:60
-#: src/Blocks/MiniCart.php:64
-#: src/Blocks/MiniCart.php:75
+#: src/Blocks/MiniCart.php:103
+#: src/Blocks/MiniCart.php:112
 #: build/mini-cart-blocks/mini-cart-notices-frontend.js:1
 #: build/mini-cart-blocks/mini-cart-notices-style.js:1
 #: build/mini-cart-blocks/mini-cart-notices-frontend.js:53
@@ -2044,7 +2044,7 @@ msgid "incl. VAT"
 msgstr ""
 
 #: includes/abstracts/abstract-wc-gzd-product.php:1793
-#: src/Blocks/MiniCart.php:64
+#: src/Blocks/MiniCart.php:103
 #: build/mini-cart-blocks/mini-cart-notices-frontend.js:1
 #: build/mini-cart-blocks/mini-cart-notices-style.js:1
 #: build/mini-cart-blocks/mini-cart-notices-frontend.js:53
@@ -2053,7 +2053,7 @@ msgid "excl. VAT"
 msgstr ""
 
 #: includes/abstracts/abstract-wc-gzd-product.php:1795
-#: includes/wc-gzd-core-functions.php:764
+#: includes/wc-gzd-core-functions.php:862
 #, php-format
 msgid "incl. %s%% VAT"
 msgstr ""
@@ -2064,7 +2064,7 @@ msgid "excl. %s%% VAT"
 msgstr ""
 
 #: includes/abstracts/abstract-wc-gzd-product.php:1933
-#: includes/wc-gzd-core-functions.php:1555
+#: includes/wc-gzd-core-functions.php:1653
 #, php-format
 msgid "%1$s-Year guarantee from %2$s for model %3$s"
 msgstr ""
@@ -2180,7 +2180,7 @@ msgstr ""
 #: includes/admin/meta-boxes/class-wc-germanized-meta-box-product-data-variable.php:178
 #: includes/admin/meta-boxes/class-wc-germanized-meta-box-product-data.php:515
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:429
-#: includes/class-wc-gzd-legal-checkbox-manager.php:249
+#: includes/class-wc-gzd-legal-checkbox-manager.php:272
 #: src/OrderWithdrawalButton.php:13
 msgid "Service"
 msgstr ""
@@ -2265,7 +2265,7 @@ msgstr ""
 
 #: includes/admin/class-wc-gzd-admin-product-categories.php:58
 #: includes/admin/class-wc-gzd-admin-product-categories.php:79
-#: includes/class-wc-gzd-legal-checkbox-manager.php:292
+#: includes/class-wc-gzd-legal-checkbox-manager.php:315
 msgid "Age Verification"
 msgstr ""
 
@@ -2480,32 +2480,32 @@ msgstr ""
 #: includes/admin/class-wc-gzd-admin-status.php:45
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:110
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:245
-#: includes/wc-gzd-core-functions.php:420
+#: includes/wc-gzd-core-functions.php:518
 msgid "Terms & Conditions"
 msgstr ""
 
 #: includes/admin/class-wc-gzd-admin-status.php:46
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:123
-#: includes/wc-gzd-core-functions.php:421
+#: includes/wc-gzd-core-functions.php:519
 msgid "Cancellation Policy"
 msgstr ""
 
 #: includes/admin/class-wc-gzd-admin-status.php:47
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:147
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:245
-#: includes/wc-gzd-core-functions.php:422
+#: includes/wc-gzd-core-functions.php:520
 msgid "Imprint"
 msgstr ""
 
 #: includes/admin/class-wc-gzd-admin-status.php:48
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:160
-#: includes/wc-gzd-core-functions.php:423
+#: includes/wc-gzd-core-functions.php:521
 msgid "Privacy Policy"
 msgstr ""
 
 #: includes/admin/class-wc-gzd-admin-status.php:49
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:173
-#: includes/wc-gzd-core-functions.php:427
+#: includes/wc-gzd-core-functions.php:525
 msgid "Payment Methods"
 msgstr ""
 
@@ -2603,38 +2603,61 @@ msgstr ""
 msgid "Insert product units amount."
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin.php:985
+#: includes/admin/class-wc-gzd-admin.php:929
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:404
+msgid "Please choose a customer first."
+msgstr ""
+
+#: includes/admin/class-wc-gzd-admin.php:930
+msgid "Override the current SEPA data with the data of the customer?"
+msgstr ""
+
+#. translators: %s: order id
+#: includes/admin/class-wc-gzd-admin.php:932
+#, php-format
+msgid "SEPA data loaded from #%s. Please make sure the mandate covers this order."
+msgstr ""
+
+#: includes/admin/class-wc-gzd-admin.php:933
+msgid "Account data loaded from the customer. Please add the mandate details."
+msgstr ""
+
+#: includes/admin/class-wc-gzd-admin.php:934
+msgid "The SEPA data could not be loaded."
+msgstr ""
+
+#: includes/admin/class-wc-gzd-admin.php:1012
 msgid "Optional Email Content"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin.php:991
+#: includes/admin/class-wc-gzd-admin.php:1018
 msgid "Add content which will be replacing default page content within emails."
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin.php:1015
+#: includes/admin/class-wc-gzd-admin.php:1042
 msgid "Cart description"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin.php:1028
+#: includes/admin/class-wc-gzd-admin.php:1055
 #: includes/api/class-wc-gzd-rest-products-controller.php:665
 msgid "Defect description"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin.php:1056
+#: includes/admin/class-wc-gzd-admin.php:1083
 msgid "This content will be shown as short product description within checkout and emails."
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin.php:1070
+#: includes/admin/class-wc-gzd-admin.php:1097
 #: includes/admin/meta-boxes/class-wc-germanized-meta-box-product-data-variable.php:582
 msgid "Inform your customers about product defects. This description will be shown on top of your product description and during cart/checkout."
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin.php:1263
+#: includes/admin/class-wc-gzd-admin.php:1290
 #, php-format
 msgid "VAT based on %s"
 msgstr ""
 
-#: includes/admin/class-wc-gzd-admin.php:1263
+#: includes/admin/class-wc-gzd-admin.php:1290
 #, php-format
 msgid "Enable this option in case you do not charge VAT as a small business according to <a href=\"%1$s\" target=\"_blank\">%2$s</a>."
 msgstr ""
@@ -2944,7 +2967,7 @@ msgstr ""
 #: includes/api/class-wc-gzd-rest-products-controller.php:295
 #: includes/api/class-wc-gzd-rest-products-controller.php:699
 #: includes/compatibility/class-wc-gzd-compatibility-google-for-woocommerce.php:147
-#: includes/wc-gzd-core-functions.php:1284
+#: includes/wc-gzd-core-functions.php:1382
 msgid "GTIN"
 msgstr ""
 
@@ -2958,7 +2981,7 @@ msgstr ""
 #: includes/api/class-wc-gzd-rest-products-controller.php:301
 #: includes/api/class-wc-gzd-rest-products-controller.php:704
 #: includes/compatibility/class-wc-gzd-compatibility-google-for-woocommerce.php:156
-#: includes/wc-gzd-core-functions.php:1285
+#: includes/wc-gzd-core-functions.php:1383
 msgid "MPN"
 msgstr ""
 
@@ -3805,7 +3828,7 @@ msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-button-solution.php:45
 #: includes/class-wc-gzd-payment-gateways.php:124
-#: includes/compatibility/class-wc-gzd-compatibility-woocommerce-subscriptions.php:81
+#: includes/compatibility/class-wc-gzd-compatibility-woocommerce-subscriptions.php:396
 #: includes/wc-gzd-template-functions.php:898
 #: src/Blocks/Integrations/Checkout.php:122
 msgid "Buy Now"
@@ -4088,10 +4111,10 @@ msgstr ""
 #: includes/api/class-wc-gzd-rest-customers-controller.php:151
 #: includes/api/class-wc-gzd-rest-orders-controller.php:142
 #: includes/api/class-wc-gzd-rest-orders-controller.php:155
-#: includes/class-wc-gzd-checkout.php:1146
-#: includes/class-wc-gzd-checkout.php:1160
-#: includes/class-wc-gzd-customer-helper.php:504
-#: includes/class-wc-gzd-customer-helper.php:512
+#: includes/class-wc-gzd-checkout.php:1159
+#: includes/class-wc-gzd-checkout.php:1173
+#: includes/class-wc-gzd-customer-helper.php:509
+#: includes/class-wc-gzd-customer-helper.php:517
 msgid "Title"
 msgstr ""
 
@@ -4168,7 +4191,7 @@ msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:49
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:721
-#: includes/class-wc-gzd-legal-checkbox-manager.php:1003
+#: includes/class-wc-gzd-legal-checkbox-manager.php:1026
 #: src/Shopmarks.php:609
 msgid "Checkout"
 msgstr ""
@@ -4178,7 +4201,7 @@ msgid "Shop"
 msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:55
-#: includes/class-wc-gzd-legal-checkbox-manager.php:424
+#: includes/class-wc-gzd-legal-checkbox-manager.php:447
 msgid "Photovoltaic Systems"
 msgstr ""
 
@@ -4245,7 +4268,7 @@ msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:199
 #: includes/admin/settings/class-wc-gzd-settings-tab-general.php:511
-#: includes/wc-gzd-core-functions.php:429
+#: includes/wc-gzd-core-functions.php:527
 msgid "Review Authenticity"
 msgstr ""
 
@@ -4763,7 +4786,7 @@ msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:283
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:354
-#: includes/wc-gzd-core-functions.php:428
+#: includes/wc-gzd-core-functions.php:526
 msgid "Shipping Costs"
 msgstr ""
 
@@ -4793,8 +4816,8 @@ msgid "Adjust the price range format e.g. for variable products. Use {min_price}
 msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-shopmarks.php:345
-#: includes/wc-gzd-core-functions.php:1257
-#: includes/wc-gzd-core-functions.php:1261
+#: includes/wc-gzd-core-functions.php:1355
+#: includes/wc-gzd-core-functions.php:1359
 msgid "{min_price} &ndash; {max_price}"
 msgstr ""
 
@@ -5065,7 +5088,7 @@ msgid "Taxes"
 msgstr ""
 
 #: includes/admin/settings/class-wc-gzd-settings-tab-taxes.php:30
-#: includes/wc-gzd-core-functions.php:766
+#: includes/wc-gzd-core-functions.php:864
 msgid "VAT"
 msgstr ""
 
@@ -5345,7 +5368,7 @@ msgstr ""
 #: includes/admin/settings/views/html-admin-page-checkboxes.php:12
 #: includes/admin/settings/views/html-admin-settings-tabs.php:55
 #: includes/class-wc-gzd-legal-checkbox.php:927
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1061
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1601
 #: includes/gateways/invoice/class-wc-gzd-gateway-invoice.php:133
 msgid "Description"
 msgstr ""
@@ -5932,8 +5955,8 @@ msgstr ""
 
 #: includes/api/class-wc-gzd-rest-customers-controller.php:173
 #: includes/api/class-wc-gzd-rest-orders-controller.php:175
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:67
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1057
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:68
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1597
 #: includes/gateways/direct-debit/views/html-export.php:30
 msgid "Direct Debit"
 msgstr ""
@@ -5943,11 +5966,11 @@ msgstr ""
 #: includes/class-wc-gzd-privacy.php:98
 #: includes/class-wc-gzd-privacy.php:134
 #: includes/class-wc-gzd-privacy.php:187
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:139
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:717
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1083
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1212
-#: src/Blocks/Checkout.php:584
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:152
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1215
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1623
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1765
+#: src/Blocks/Checkout.php:590
 msgid "Account Holder"
 msgstr ""
 
@@ -5956,12 +5979,12 @@ msgstr ""
 #: includes/class-wc-gzd-privacy.php:99
 #: includes/class-wc-gzd-privacy.php:135
 #: includes/class-wc-gzd-privacy.php:188
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:146
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:718
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1091
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:159
 #: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1216
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1342
-#: src/Blocks/Checkout.php:590
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1631
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1769
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1904
+#: src/Blocks/Checkout.php:596
 #: build/wc-gzd-payment-method-direct-debit.js:1
 #: build/wc-gzd-payment-method-direct-debit.js:1483
 msgid "IBAN"
@@ -5972,11 +5995,11 @@ msgstr ""
 #: includes/class-wc-gzd-privacy.php:100
 #: includes/class-wc-gzd-privacy.php:136
 #: includes/class-wc-gzd-privacy.php:189
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:153
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:719
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1220
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1343
-#: src/Blocks/Checkout.php:596
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:166
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1217
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1773
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1905
+#: src/Blocks/Checkout.php:602
 #: build/wc-gzd-payment-method-direct-debit.js:1
 #: build/wc-gzd-payment-method-direct-debit.js:1492
 msgid "BIC/SWIFT"
@@ -6019,8 +6042,8 @@ msgid "Parcel Delivery Data Transfer"
 msgstr ""
 
 #: includes/api/class-wc-gzd-rest-orders-controller.php:195
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:160
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:723
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:173
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1227
 msgid "Mandate Reference ID"
 msgstr ""
 
@@ -6382,39 +6405,39 @@ msgstr ""
 msgid "%s [new]"
 msgstr ""
 
-#: includes/class-wc-gzd-checkout.php:654
-#: includes/class-wc-gzd-checkout.php:660
+#: includes/class-wc-gzd-checkout.php:667
+#: includes/class-wc-gzd-checkout.php:673
 #: src/Blocks/Checkout.php:398
 msgid "Please check the street field and make sure to provide a valid street number."
 msgstr ""
 
-#: includes/class-wc-gzd-checkout.php:789
+#: includes/class-wc-gzd-checkout.php:802
 msgid "Sorry, but differential taxed products cannot be purchased with normal products at the same time."
 msgstr ""
 
-#: includes/class-wc-gzd-checkout.php:794
+#: includes/class-wc-gzd-checkout.php:807
 msgid "Sorry, but normal products cannot be purchased together with differential taxed products at the same time."
 msgstr ""
 
-#: includes/class-wc-gzd-checkout.php:906
+#: includes/class-wc-gzd-checkout.php:919
 msgid "The customer has opted-in to the parcel delivery checkbox."
 msgstr ""
 
-#: includes/class-wc-gzd-checkout.php:910
+#: includes/class-wc-gzd-checkout.php:923
 msgid "This order applies for a photovoltaic systems VAT exemption."
 msgstr ""
 
-#: includes/class-wc-gzd-checkout.php:914
+#: includes/class-wc-gzd-checkout.php:927
 #, php-format
 msgid "A minimum age of %s years is required for this order."
 msgstr ""
 
-#: includes/class-wc-gzd-checkout.php:1703
-#: includes/wc-gzd-core-functions.php:929
+#: includes/class-wc-gzd-checkout.php:1716
+#: includes/wc-gzd-core-functions.php:1027
 msgid "Mr."
 msgstr ""
 
-#: includes/class-wc-gzd-checkout.php:1704
+#: includes/class-wc-gzd-checkout.php:1717
 msgctxt "customer-title-male-address"
 msgid "Mr."
 msgstr ""
@@ -6456,71 +6479,71 @@ msgstr ""
 msgid "Whether or not this coupon is a voucher which has been sold to a customer without VAT and needs to be taxed as soon as the customer redeems the voucher. Find more information <a href=\"%s\" target=\"_blank\">here</a>."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:251
-#: includes/class-wc-gzd-customer-helper.php:277
+#: includes/class-wc-gzd-customer-helper.php:256
+#: includes/class-wc-gzd-customer-helper.php:282
 msgid "Your account has been created and is waiting for your activation"
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:251
-#: includes/class-wc-gzd-customer-helper.php:277
+#: includes/class-wc-gzd-customer-helper.php:256
+#: includes/class-wc-gzd-customer-helper.php:282
 #, php-format
 msgid "Please check your e-mails and activate your account. Did not receive an email? <a href=\"%s\">Try again</a>."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:319
+#: includes/class-wc-gzd-customer-helper.php:324
 msgid "Your account was created successfully and a password has been sent to your email address."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:320
+#: includes/class-wc-gzd-customer-helper.php:325
 msgid "Your account was created successfully. Your login details have been sent to your email address."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:325
+#: includes/class-wc-gzd-customer-helper.php:330
 msgid "Your account has been created and is waiting for your activation. Please check your e-mails and activate your account by clicking on the activation link. The email also contains a link to set your password."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:327
+#: includes/class-wc-gzd-customer-helper.php:332
 msgid "Your account has been created and is waiting for your activation. Please check your e-mails and activate your account by clicking on the activation link."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:409
-#: includes/class-wc-gzd-customer-helper.php:492
+#: includes/class-wc-gzd-customer-helper.php:414
+#: includes/class-wc-gzd-customer-helper.php:497
 msgid "Please activate your account through clicking on the activation link received via email."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:434
+#: includes/class-wc-gzd-customer-helper.php:439
 #, php-format
 msgid "Did not receive the activation email? <a href=\"%s\">Try again</a>."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:669
+#: includes/class-wc-gzd-customer-helper.php:674
 #, php-format
 msgid "Please activate your account through clicking on the activation link received via email. Did not receive the email? <a href=\"%s\">Try again</a>."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:795
+#: includes/class-wc-gzd-customer-helper.php:800
 msgid "This activation code has expired. We have sent you a new activation code via e-mail."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:797
+#: includes/class-wc-gzd-customer-helper.php:802
 msgid "Sorry, but this activation code cannot be found."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:804
+#: includes/class-wc-gzd-customer-helper.php:809
 msgid "Thank you. Your new email address has been confirmed."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:806
+#: includes/class-wc-gzd-customer-helper.php:811
 msgid "Thank you. You have successfully activated your account."
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:1066
-#: includes/class-wc-gzd-customer-helper.php:1090
-#: includes/class-wc-gzd-customer-helper.php:1204
+#: includes/class-wc-gzd-customer-helper.php:1126
+#: includes/class-wc-gzd-customer-helper.php:1150
+#: includes/class-wc-gzd-customer-helper.php:1264
 msgid "Invalid activation key"
 msgstr ""
 
-#: includes/class-wc-gzd-customer-helper.php:1199
+#: includes/class-wc-gzd-customer-helper.php:1259
 msgid "Expired activation key"
 msgstr ""
 
@@ -6555,35 +6578,35 @@ msgstr ""
 msgid "Visible during checkout"
 msgstr ""
 
-#: includes/class-wc-gzd-emails.php:594
+#: includes/class-wc-gzd-emails.php:605
 msgid "BCC recipients"
 msgstr ""
 
-#: includes/class-wc-gzd-emails.php:596
+#: includes/class-wc-gzd-emails.php:607
 msgid "Enter blind-copy recipients (comma separated) for this email."
 msgstr ""
 
-#: includes/class-wc-gzd-emails.php:671
+#: includes/class-wc-gzd-emails.php:682
 msgid "Confirmation text"
 msgstr ""
 
-#: includes/class-wc-gzd-emails.php:672
+#: includes/class-wc-gzd-emails.php:683
 msgid "Your order has been received and is now being processed. Your order details are shown below for your reference:"
 msgstr ""
 
-#: includes/class-wc-gzd-emails.php:673
+#: includes/class-wc-gzd-emails.php:684
 msgid "This text will be inserted within the order confirmation email. Use {order_number}, {site_title} or {order_date} as placeholder."
 msgstr ""
 
-#: includes/class-wc-gzd-emails.php:851
+#: includes/class-wc-gzd-emails.php:862
 msgid "Your order has been received and is now being processed. Your order details are shown below for your reference."
 msgstr ""
 
-#: includes/class-wc-gzd-emails.php:900
+#: includes/class-wc-gzd-emails.php:911
 msgid "Someone requested a password reset for your account."
 msgstr ""
 
-#: includes/class-wc-gzd-emails.php:915
+#: includes/class-wc-gzd-emails.php:926
 #, php-format
 msgid "Thanks for creating an account on %s."
 msgstr ""
@@ -6709,300 +6732,300 @@ msgstr ""
 msgid "Please install WooCommerce before installing WooCommerce Germanized. Thank you!"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:965
+#: includes/class-wc-gzd-install.php:983
 #: packages/woocommerce-eu-tax-helper/src/Helper.php:617
 msgid "Reduced rate"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:970
+#: includes/class-wc-gzd-install.php:988
 #: packages/woocommerce-eu-tax-helper/src/Helper.php:620
 msgid "Zero rate"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1125
-#: includes/class-wc-gzd-install.php:1177
+#: includes/class-wc-gzd-install.php:1143
+#: includes/class-wc-gzd-install.php:1195
 msgctxt "Page slug"
 msgid "data-security"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1126
-#: includes/class-wc-gzd-install.php:1179
+#: includes/class-wc-gzd-install.php:1144
+#: includes/class-wc-gzd-install.php:1197
 msgctxt "Page title"
 msgid "Privacy Policy"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1130
+#: includes/class-wc-gzd-install.php:1148
 msgctxt "Page slug"
 msgid "imprint"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1131
+#: includes/class-wc-gzd-install.php:1149
 msgctxt "Page title"
 msgid "Imprint"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1135
+#: includes/class-wc-gzd-install.php:1153
 msgctxt "Page slug"
 msgid "terms"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1136
+#: includes/class-wc-gzd-install.php:1154
 msgctxt "Page title"
 msgid "Terms & Conditions"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1140
+#: includes/class-wc-gzd-install.php:1158
 msgctxt "Page slug"
 msgid "revocation"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1141
+#: includes/class-wc-gzd-install.php:1159
 msgctxt "Page title"
 msgid "Cancellation Policy"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1145
+#: includes/class-wc-gzd-install.php:1163
 msgctxt "Page slug"
 msgid "shipping-methods"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1146
+#: includes/class-wc-gzd-install.php:1164
 msgctxt "Page title"
 msgid "Shipping Methods"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1150
+#: includes/class-wc-gzd-install.php:1168
 msgctxt "Page slug"
 msgid "payment-methods"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1151
+#: includes/class-wc-gzd-install.php:1169
 msgctxt "Page title"
 msgid "Payment Methods"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1155
+#: includes/class-wc-gzd-install.php:1173
 #: includes/updates/woocommerce-gzd-update-3.9.3.php:15
 msgctxt "Page slug"
 msgid "review-authenticity"
 msgstr ""
 
-#: includes/class-wc-gzd-install.php:1156
+#: includes/class-wc-gzd-install.php:1174
 #: includes/updates/woocommerce-gzd-update-3.9.3.php:16
 msgctxt "Page title"
 msgid "Review Authenticity"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:119
+#: includes/class-wc-gzd-legal-checkbox-manager.php:142
 msgid "You have successfully unsubscribed from receiving review reminders."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:190
+#: includes/class-wc-gzd-legal-checkbox-manager.php:213
 msgid "With your order, you agree to have read and understood our {term_link}Terms and Conditions{/term_link} and {revocation_link}Cancellation Policy{/revocation_link}."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:191
+#: includes/class-wc-gzd-legal-checkbox-manager.php:214
 msgid "To complete the order you have to accept to our {term_link}Terms and Conditions{/term_link} and {revocation_link}Cancellation Policy{/revocation_link}."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:197
+#: includes/class-wc-gzd-legal-checkbox-manager.php:220
 msgid "Legal"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:198
+#: includes/class-wc-gzd-legal-checkbox-manager.php:221
 msgid "General legal checkbox which shall include terms and cancellation policy."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:209
+#: includes/class-wc-gzd-legal-checkbox-manager.php:232
 #: includes/updates/woocommerce-gzd-update-2.0.1.php:24
 msgid "For digital products: I strongly agree that the execution of the agreement starts before the revocation period has expired. I am aware that my right of withdrawal ceases with the beginning of the agreement."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:210
+#: includes/class-wc-gzd-legal-checkbox-manager.php:233
 #: includes/updates/woocommerce-gzd-update-2.0.1.php:25
 msgid "To retrieve direct access to digital content you have to agree to the loss of your right of withdrawal."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:221
+#: includes/class-wc-gzd-legal-checkbox-manager.php:244
 #: includes/updates/woocommerce-gzd-update-2.0.1.php:27
 msgid "Furthermore you have expressly agreed to start the performance of the contract for digital items (e.g. downloads) before expiry of the withdrawal period. I have noted to lose my {link}right of withdrawal{/link} with the beginning of the performance of the contract."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:222
+#: includes/class-wc-gzd-legal-checkbox-manager.php:245
 msgid "Digital"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:223
+#: includes/class-wc-gzd-legal-checkbox-manager.php:246
 msgid "Asks the customer to skip revocation period for digital products."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:236
+#: includes/class-wc-gzd-legal-checkbox-manager.php:259
 #: includes/updates/woocommerce-gzd-update-2.0.1.php:31
 msgid "For services: I demand and acknowledge the immediate performance of the service before the expiration of the withdrawal period. I acknowledge that thereby I lose my right to cancel once the service has begun."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:237
+#: includes/class-wc-gzd-legal-checkbox-manager.php:260
 #: includes/updates/woocommerce-gzd-update-2.0.1.php:32
 msgid "To allow the immediate performance of the services you have to agree to the loss of your right of withdrawal."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:242
+#: includes/class-wc-gzd-legal-checkbox-manager.php:265
 #: includes/updates/woocommerce-gzd-update-2.0.1.php:33
 msgid "Furthermore you have expressly agreed to start the performance of the contract for services before expiry of the withdrawal period. I have noted to lose my {link}right of withdrawal{/link} with the beginning of the performance of the contract."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:250
+#: includes/class-wc-gzd-legal-checkbox-manager.php:273
 msgid "Asks the customer to skip revocation period for services."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:262
+#: includes/class-wc-gzd-legal-checkbox-manager.php:285
 #: includes/updates/woocommerce-gzd-update-2.0.1.php:40
 msgid "Yes, I would like to be reminded via E-mail about parcel delivery ({shipping_method_title}). Your E-mail Address will only be transferred to our parcel service provider for that particular reason."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:267
+#: includes/class-wc-gzd-legal-checkbox-manager.php:290
 msgid "Please accept our parcel delivery agreement"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:270
+#: includes/class-wc-gzd-legal-checkbox-manager.php:293
 msgid "Parcel Delivery"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:271
+#: includes/class-wc-gzd-legal-checkbox-manager.php:294
 msgid "Asks the customer to hand over data to the parcel delivery service provider."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:284
+#: includes/class-wc-gzd-legal-checkbox-manager.php:307
 msgid "I hereby confirm that I'm at least {age} years old."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:286
+#: includes/class-wc-gzd-legal-checkbox-manager.php:309
 msgid "Please confirm your age."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:293
+#: includes/class-wc-gzd-legal-checkbox-manager.php:316
 msgid "Asks the customer to confirm a minimum age."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:305
+#: includes/class-wc-gzd-legal-checkbox-manager.php:328
 #: includes/updates/woocommerce-gzd-update-2.0.1.php:44
 msgid "Yes, I’d like create a new account and have read and understood the {data_security_link}data privacy statement{/data_security_link}."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:308
+#: includes/class-wc-gzd-legal-checkbox-manager.php:331
 msgid "Please accept our privacy policy to create a new customer account"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:312
+#: includes/class-wc-gzd-legal-checkbox-manager.php:335
 msgid "New account"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:313
+#: includes/class-wc-gzd-legal-checkbox-manager.php:336
 msgid "Let customers accept your privacy policy before creating a new account."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:349
+#: includes/class-wc-gzd-legal-checkbox-manager.php:372
 msgid "I hereby agree to the {link}direct debit mandate{/link}."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:355
+#: includes/class-wc-gzd-legal-checkbox-manager.php:378
 msgid "Please accept the direct debit mandate."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:360
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:239
+#: includes/class-wc-gzd-legal-checkbox-manager.php:383
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:264
 msgid "SEPA"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:361
+#: includes/class-wc-gzd-legal-checkbox-manager.php:384
 msgid "Asks the customer to issue the SEPA mandate."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:374
+#: includes/class-wc-gzd-legal-checkbox-manager.php:397
 msgid "For used goods: I have taken note that my warranty period is shortened to 12 months."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:375
+#: includes/class-wc-gzd-legal-checkbox-manager.php:398
 msgid "Please make sure to check our warranty note on used goods."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:381
+#: includes/class-wc-gzd-legal-checkbox-manager.php:404
 msgid "Used Goods"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:382
+#: includes/class-wc-gzd-legal-checkbox-manager.php:405
 msgid "Inform customers about shortened warranty for used goods."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:395
+#: includes/class-wc-gzd-legal-checkbox-manager.php:418
 msgid "I have taken note of the following defects: {defect_descriptions}."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:396
+#: includes/class-wc-gzd-legal-checkbox-manager.php:419
 msgid "Please make sure to check our note on defective copies."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:402
+#: includes/class-wc-gzd-legal-checkbox-manager.php:425
 msgid "Defective Copies"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:403
+#: includes/class-wc-gzd-legal-checkbox-manager.php:426
 msgid "Inform customers about product defects."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:418
+#: includes/class-wc-gzd-legal-checkbox-manager.php:441
 msgid "I hereby confirm that I am aware of the requirements for VAT exemption (based on {legal_text}) and that they are met for this order."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:425
+#: includes/class-wc-gzd-legal-checkbox-manager.php:448
 msgid "Let customers confirm that they are aware of the requirements for a VAT exemption."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:444
+#: includes/class-wc-gzd-legal-checkbox-manager.php:467
 msgid "I would like to rate this purchase later and receive a one-time email reminder to submit a review. I can withdraw my consent at any time."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:454
+#: includes/class-wc-gzd-legal-checkbox-manager.php:477
 msgid "You have also agreed to receive a one-time email reminder to submit a review. You can {email_opt_out_link}withdraw{/email_opt_out_link} your consent at any time."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:456
+#: includes/class-wc-gzd-legal-checkbox-manager.php:479
 msgid "Review Reminder"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:457
+#: includes/class-wc-gzd-legal-checkbox-manager.php:480
 #: includes/updates/woocommerce-gzd-update-4.0.10.php:13
 msgid "Obtain customers' consent to receive a review invitation."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:1004
+#: includes/class-wc-gzd-legal-checkbox-manager.php:1027
 msgid "Register form"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:1005
+#: includes/class-wc-gzd-legal-checkbox-manager.php:1028
 msgid "Pay for order"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:1006
+#: includes/class-wc-gzd-legal-checkbox-manager.php:1029
 msgid "Reviews"
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:1093
+#: includes/class-wc-gzd-legal-checkbox-manager.php:1116
 #, php-format
 msgid "Checkbox location %s does not exist."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:1125
+#: includes/class-wc-gzd-legal-checkbox-manager.php:1148
 #, php-format
 msgid "Please make sure to check %s checkbox."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:1130
+#: includes/class-wc-gzd-legal-checkbox-manager.php:1153
 #, php-format
 msgid "Checkbox with name %s does already exist."
 msgstr ""
 
-#: includes/class-wc-gzd-legal-checkbox-manager.php:1483
+#: includes/class-wc-gzd-legal-checkbox-manager.php:1506
 #, php-format
 msgid "Opted in on %1$s @ %2$s from %3$s"
 msgstr ""
@@ -7444,6 +7467,7 @@ msgid "Removed customer \"%s\""
 msgstr ""
 
 #: includes/class-wc-gzd-privacy.php:137
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:186
 msgid "Mandate Date"
 msgstr ""
 
@@ -7492,6 +7516,14 @@ msgstr ""
 #: includes/compatibility/class-wc-gzd-compatibility-woo-poly-integration.php:290
 msgctxt "polylang"
 msgid "Sale price labels used to mark old prices (e.g. Recommended Retail Price)"
+msgstr ""
+
+#: includes/compatibility/class-wc-gzd-compatibility-woocommerce-subscriptions.php:352
+msgid "SEPA account data is missing."
+msgstr ""
+
+#: includes/compatibility/class-wc-gzd-compatibility-woocommerce-subscriptions.php:376
+msgid "The SEPA mandate reference is missing. Please add the mandate reference to this renewal and the subscription before exporting the direct debit."
 msgstr ""
 
 #: includes/compatibility/elementor/widgets/abstact-class-wc-gzd-elementor-widget.php:69
@@ -7553,7 +7585,7 @@ msgid "Available placeholders: %s"
 msgstr ""
 
 #: includes/emails/class-wc-gzd-email-customer-cancelled-order.php:208
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1048
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1588
 #: includes/gateways/invoice/class-wc-gzd-gateway-invoice.php:120
 msgid "Enable/Disable"
 msgstr ""
@@ -7926,16 +7958,16 @@ msgstr ""
 msgid "Attribute %d checkout visible"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:68
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:69
 #, php-format
 msgid "Allows you to offer direct debit as a payment method to your customers. Adds SEPA fields to checkout. %s"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:68
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:69
 msgid "SEPA XML Bulk Export"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:93
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:95
 msgid ""
 "[company_info]\n"
 "debtee identification number: [company_identification_number]\n"
@@ -7965,211 +7997,289 @@ msgid ""
 "Please notice: Period for pre-information of the SEPA direct debit is shortened to one day."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:242
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:179
+msgid "Mandate Type"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:267
 msgid "SEPA XML"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:322
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:270
+msgid "Load from customer"
+msgstr ""
+
+#. translators: %s: export date
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:275
+#, php-format
+msgid "Exported on %s"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:397
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:410
+msgid "No SEPA data found for this customer."
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:498
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:678
 msgid "SEPA XML Export"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:612
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:678
+msgid "No direct debit orders found that match the selected filters."
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:772
+msgid "Order has been exported via SEPA XML."
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:907
 #, php-format
 msgid "Order %s"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:646
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:954
 msgid "Will be notified separately"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:738
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1029
+msgid "One-off (OOFF)"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1030
+msgid "First of a recurring series (FRST)"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1031
+msgid "Recurring (RCUR)"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1032
+msgid "Final of a recurring series (FNAL)"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1042
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1553
+msgid "a single payment"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1042
+msgid "recurring payments"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1193
+msgid "The order will be collected via SEPA direct debit and has been marked as paid."
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1196
+msgid "Awaiting Direct Debit Payment"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1230
+msgid "Creditor Identifier"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1246
 #, php-format
 msgid "We will debit %1$s from your account by direct debit on or shortly after %2$s."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:932
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:981
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1013
-msgid "a single payment"
-msgstr ""
-
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1050
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1590
 msgid "Enable Direct Debit Payment"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1054
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1594
 #: includes/gateways/invoice/class-wc-gzd-gateway-invoice.php:126
 msgctxt "gateway"
 msgid "Title"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1056
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1596
 #: includes/gateways/invoice/class-wc-gzd-gateway-invoice.php:128
 msgid "This controls the title which the user sees during checkout."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1063
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1603
 #: includes/gateways/invoice/class-wc-gzd-gateway-invoice.php:135
 msgid "Payment method description that the customer will see on your checkout."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1064
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1604
 msgid "The order amount will be debited directly from your bank account."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1068
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1608
 #: includes/gateways/invoice/class-wc-gzd-gateway-invoice.php:140
 msgid "Instructions"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1070
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1610
 #: includes/gateways/invoice/class-wc-gzd-gateway-invoice.php:142
 msgid "Instructions that will be added to the thank you page and emails."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1075
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1615
 msgid "Debtee"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1077
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1617
 msgid "Insert your company information."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1079
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1619
 msgid "Company Inc, John Doe Street, New York"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1085
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1625
 msgid "Insert the bank account holder name."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1087
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1627
 msgid "Company Inc"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1093
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1633
 msgid "Insert the bank account IBAN."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1098
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1638
 msgid "BIC"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1100
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1640
 msgid "Insert the bank account BIC."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1105
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1645
 msgid "Debtee identification number"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1107
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1647
 #, php-format
 msgid "Insert your debtee indentification number. More information can be found <a href=\"%s\">here</a>."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1111
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1651
 msgid "Generate Mandate ID"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1113
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1653
 msgid "Automatically generate Mandate ID."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1114
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1654
 msgid "Automatically generate Mandate ID after order completion (based on Order ID)."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1118
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1658
 msgid "XML Pain Format"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1120
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1660
 msgid "You may adjust the XML Export Pain Schema to your banks needs. Some banks may require pain.001.003.03 or the older pain.008.001.02 format."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1124
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1664
 msgid "Mandate ID Format"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1126
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1666
 msgid "You may extend the Mandate ID format by adding a prefix and/or suffix. Use {id} as placeholder to insert the automatically generated ID."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1130
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1670
 msgid "Mandate Text"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1132
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1672
 msgid "This text will be populated with live order/checkout data. Will be used as preview direct debit mandate and as email template text."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1138
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1678
 msgid "Enable pre-notification"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1139
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1679
 msgid "Insert pre-notification text within the order confirmation email."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1141
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1681
 msgid "This option inserts a standard text containing a pre-notification for the customer."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1145
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1685
+msgid "Order status"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1688
+msgid "Choose whether direct debit orders (incl. subscription renewals) are placed on-hold until you have confirmed the payment manually or marked as paid immediately. A mandate is confirmed as soon as you have manually marked an order debited with that mandate (and account) as paid, e.g. the first order of a subscription. A returned direct debit needs to be marked as failed. On-hold subscription renewals suspend the subscription until the payment has been confirmed."
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1692
+msgid "On hold until the payment has been confirmed"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1693
+msgid "On hold for new mandates, processing for confirmed mandates"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1694
+msgid "Processing (mark as paid immediately)"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1698
 msgid "Debit days"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1147
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1700
 msgid "This option is used to calculate the debit date and is added to the order date."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1151
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1704
 msgid "Mask IBAN"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1152
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1705
 msgid "Mask the IBAN within emails."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1154
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1707
 msgid "This will lead to masked IBANs within emails (replaced by *). All but last 4 digits will be masked."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1164
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1717
 msgid "Remember"
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1165
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1718
 msgid "Remember account data for returning customers."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1167
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1720
 msgid "Save account data as user meta if user has/creates a customer account."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1274
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1827
 msgid "Please insert your SEPA account data."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1295
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1848
 msgid "Your IBAN seems to be invalid."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1297
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1850
 msgid "Your IBAN's country code doesn’t match with your billing country."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1302
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1855
 msgid "Your BIC seems to be invalid."
 msgstr ""
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1344
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1906
 msgid "is invalid"
-msgstr ""
-
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1414
-msgid "Awaiting Direct Debit Payment"
 msgstr ""
 
 #: includes/gateways/direct-debit/views/html-export.php:36
@@ -8182,6 +8292,10 @@ msgstr ""
 
 #: includes/gateways/direct-debit/views/html-export.php:44
 msgid "Unpaid only"
+msgstr ""
+
+#: includes/gateways/direct-debit/views/html-export.php:48
+msgid "Not yet exported only"
 msgstr ""
 
 #: includes/gateways/invoice/class-wc-gzd-gateway-invoice.php:43
@@ -8296,97 +8410,97 @@ msgctxt "age"
 msgid "None"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:456
+#: includes/wc-gzd-core-functions.php:554
 msgid "Product Warranties"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:459
+#: includes/wc-gzd-core-functions.php:557
 msgid "EU Guarantee Labels"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:517
+#: includes/wc-gzd-core-functions.php:615
 msgid "We are not registered for VAT, therefore no VAT is charged."
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:520
+#: includes/wc-gzd-core-functions.php:618
 msgid "Value added tax is not collected, as small businesses according to §19 (1) UStG."
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:521
+#: includes/wc-gzd-core-functions.php:619
 msgid "VAT exempt due to the small business regulation according to § 6 (1) no. 27 UStG."
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:559
+#: includes/wc-gzd-core-functions.php:657
 msgid "§19 UStG"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:563
+#: includes/wc-gzd-core-functions.php:661
 msgid "§ 6 (1) no. 27 UStG"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:567
+#: includes/wc-gzd-core-functions.php:665
 msgid "Art. 10 MWSTG"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:766
+#: includes/wc-gzd-core-functions.php:864
 #, php-format
 msgid "%s%% VAT"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:928
-#: includes/wc-gzd-core-functions.php:956
+#: includes/wc-gzd-core-functions.php:1026
+#: includes/wc-gzd-core-functions.php:1054
 msgctxt "title-option"
 msgid "None"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:930
-#: includes/wc-gzd-core-functions.php:950
+#: includes/wc-gzd-core-functions.php:1028
+#: includes/wc-gzd-core-functions.php:1048
 msgid "Ms."
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:931
-#: includes/wc-gzd-core-functions.php:956
+#: includes/wc-gzd-core-functions.php:1029
+#: includes/wc-gzd-core-functions.php:1054
 msgid "Mx"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1210
+#: includes/wc-gzd-core-functions.php:1308
 msgid "More variants available"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1274
-#: includes/wc-gzd-core-functions.php:1293
+#: includes/wc-gzd-core-functions.php:1372
+#: includes/wc-gzd-core-functions.php:1391
 msgctxt "eu-label-variant"
 msgid "Full"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1275
+#: includes/wc-gzd-core-functions.php:1373
 msgctxt "eu-label-variant"
 msgid "Preview"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1276
+#: includes/wc-gzd-core-functions.php:1374
 msgctxt "eu-label-variant"
 msgid "Link"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1286
+#: includes/wc-gzd-core-functions.php:1384
 msgid "SKU"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1294
+#: includes/wc-gzd-core-functions.php:1392
 msgctxt "eu-label-variant"
 msgid "Nested"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1432
+#: includes/wc-gzd-core-functions.php:1530
 msgid "Your legal guarantee rights: Minimum two-year legal guarantee protection for goods sold in the European Union."
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1439
-#: includes/wc-gzd-core-functions.php:1448
-#: includes/wc-gzd-core-functions.php:1451
-#: includes/wc-gzd-core-functions.php:1461
-#: includes/wc-gzd-core-functions.php:1464
+#: includes/wc-gzd-core-functions.php:1537
+#: includes/wc-gzd-core-functions.php:1546
+#: includes/wc-gzd-core-functions.php:1549
+#: includes/wc-gzd-core-functions.php:1559
+#: includes/wc-gzd-core-functions.php:1562
 #: build/cart.js:1
 #: build/checkout.js:1
 #: build/product-defect-description-frontend.js:1
@@ -8429,7 +8543,7 @@ msgstr ""
 msgid "Your legal guarantee rights"
 msgstr ""
 
-#: includes/wc-gzd-core-functions.php:1962
+#: includes/wc-gzd-core-functions.php:2060
 #, php-format
 msgctxt "defect-descriptions"
 msgid "%1$s (%2$s)"
@@ -8531,61 +8645,65 @@ msgid "Cart shipping costs notice."
 msgstr ""
 
 #: src/Blocks/Checkout.php:495
-#: src/Blocks/Checkout.php:652
+msgid "Whether to show the shipping costs notice within the mini cart or not."
+msgstr ""
+
+#: src/Blocks/Checkout.php:501
+#: src/Blocks/Checkout.php:659
 msgid "List of cart checkboxes."
 msgstr ""
 
-#: src/Blocks/Checkout.php:503
-#: src/Blocks/Checkout.php:659
+#: src/Blocks/Checkout.php:509
+#: src/Blocks/Checkout.php:666
 msgid "Unique identifier for the checkbox within the cart."
 msgstr ""
 
-#: src/Blocks/Checkout.php:509
+#: src/Blocks/Checkout.php:515
 msgid "Checkbox name."
 msgstr ""
 
-#: src/Blocks/Checkout.php:515
+#: src/Blocks/Checkout.php:521
 msgid "Checkbox label."
 msgstr ""
 
-#: src/Blocks/Checkout.php:521
-#: src/Blocks/Checkout.php:665
+#: src/Blocks/Checkout.php:527
+#: src/Blocks/Checkout.php:672
 msgid "Checkbox checked status."
 msgstr ""
 
-#: src/Blocks/Checkout.php:527
+#: src/Blocks/Checkout.php:533
 msgid "Checkbox hidden by default."
 msgstr ""
 
-#: src/Blocks/Checkout.php:533
+#: src/Blocks/Checkout.php:539
 msgid "Checkbox error message."
 msgstr ""
 
-#: src/Blocks/Checkout.php:539
+#: src/Blocks/Checkout.php:545
 msgid "Show for specific payment methods only."
 msgstr ""
 
-#: src/Blocks/Checkout.php:545
+#: src/Blocks/Checkout.php:551
 msgid "Wrapper classes."
 msgstr ""
 
-#: src/Blocks/Checkout.php:551
+#: src/Blocks/Checkout.php:557
 msgid "Custom styles."
 msgstr ""
 
-#: src/Blocks/Checkout.php:557
+#: src/Blocks/Checkout.php:563
 msgid "HTML field id."
 msgstr ""
 
-#: src/Blocks/Checkout.php:563
+#: src/Blocks/Checkout.php:569
 msgid "Whether to show a checkbox field or not."
 msgstr ""
 
-#: src/Blocks/Checkout.php:569
+#: src/Blocks/Checkout.php:575
 msgid "Whether the checkbox is required or not."
 msgstr ""
 
-#: src/Blocks/Checkout.php:578
+#: src/Blocks/Checkout.php:584
 msgid "Direct debit customer data."
 msgstr ""
 

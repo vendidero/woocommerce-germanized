@@ -588,6 +588,14 @@ if ( ! class_exists( 'WC_GZD_Install' ) ) :
 			// Delete plugin header data for dependency check
 			delete_option( 'woocommerce_gzd_plugin_header_data' );
 
+			/**
+			 * Direct debit orders were always placed on-hold before 4.2.2. Keep that behavior for existing installs,
+			 * new installs default to marking orders debited with confirmed mandates as paid.
+			 */
+			if ( ! is_null( $current_version ) && version_compare( $current_version, '4.2.2', '<' ) ) {
+				self::keep_legacy_direct_debit_order_status();
+			}
+
 			if ( ! is_null( $current_version ) && version_compare( $current_version, '4.0.0', '<' ) ) {
 				if ( ! \Vendidero\Germanized\PluginsHelper::is_shiptastic_plugin_active() && \Vendidero\Germanized\Shiptastic::needs_shiptastic_standalone() ) {
 					update_option( 'woocommerce_gzd_is_shiptastic_standalone_update', 'yes' );
@@ -760,6 +768,16 @@ if ( ! class_exists( 'WC_GZD_Install' ) ) :
 		/**
 		 * Update WC version to current
 		 */
+		public static function keep_legacy_direct_debit_order_status() {
+			$settings = get_option( 'woocommerce_direct-debit_settings', null );
+
+			if ( is_array( $settings ) && ! isset( $settings['order_status'] ) ) {
+				$settings['order_status'] = 'on-hold';
+
+				update_option( 'woocommerce_direct-debit_settings', $settings );
+			}
+		}
+
 		private static function update_wc_gzd_version() {
 			delete_option( 'woocommerce_gzd_version' );
 			add_option( 'woocommerce_gzd_version', WC_germanized()->version );

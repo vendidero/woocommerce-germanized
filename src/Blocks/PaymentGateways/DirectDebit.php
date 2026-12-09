@@ -118,6 +118,23 @@ final class DirectDebit extends AbstractPaymentMethodType {
 	}
 
 	/**
+	 * Returns the features supported by the gateway, e.g. subscriptions.
+	 *
+	 * @return string[]
+	 */
+	public function get_supported_features() {
+		$gateways = WC()->payment_gateways() ? WC()->payment_gateways()->payment_gateways() : array();
+
+		if ( isset( $gateways['direct-debit'] ) ) {
+			$gateway = $gateways['direct-debit'];
+
+			return array_values( array_filter( $gateway->supports, array( $gateway, 'supports' ) ) );
+		}
+
+		return parent::get_supported_features();
+	}
+
+	/**
 	 * Returns an array of key=>value pairs of data made available to the payment methods script.
 	 *
 	 * @return array

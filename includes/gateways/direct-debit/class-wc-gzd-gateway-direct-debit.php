@@ -23,6 +23,7 @@ class WC_GZD_Gateway_Direct_Debit extends WC_Payment_Gateway {
 	protected $instructions;
 
 	protected $debit_days;
+	protected $order_status;
 
 	protected $generate_mandate_id;
 
@@ -78,6 +79,7 @@ class WC_GZD_Gateway_Direct_Debit extends WC_Payment_Gateway {
 		$this->instructions                  = $this->get_option( 'instructions', $this->description );
 		$this->enable_pre_notification       = $this->get_option( 'enable_pre_notification', 'yes' );
 		$this->debit_days                    = $this->get_option( 'debit_days', 5 );
+		$this->order_status                  = $this->get_option( 'order_status', 'confirmed' );
 		$this->generate_mandate_id           = $this->get_option( 'generate_mandate_id', 'yes' );
 		$this->mandate_id_format             = $this->get_option( 'mandate_id_format', 'MANDAT{id}' );
 		$this->company_info                  = $this->get_option( 'company_info' );
@@ -121,8 +123,19 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			)
 		);
 
-		$this->supports = array(
-			'products',
+		/**
+		 * Filter to adjust the features supported by the direct debit gateway,
+		 * e.g. to add WooCommerce Subscriptions support.
+		 *
+		 * @param array $supports The supported features.
+		 *
+		 * @since 4.2.2
+		 */
+		$this->supports = apply_filters(
+			'woocommerce_gzd_direct_debit_supports',
+			array(
+				'products',
+			)
 		);
 
 		// Force disabling remember account data if encryption is not supported
@@ -135,32 +148,46 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		}
 
 		$this->admin_fields = array(
-			'direct_debit_holder'     => array(
+			'direct_debit_holder'       => array(
 				'label'   => __( 'Account Holder', 'woocommerce-germanized' ),
 				'id'      => '_direct_debit_holder',
 				'class'   => '',
 				'type'    => 'text',
 				'encrypt' => false,
 			),
-			'direct_debit_iban'       => array(
+			'direct_debit_iban'         => array(
 				'label'   => __( 'IBAN', 'woocommerce-germanized' ),
 				'id'      => '_direct_debit_iban',
 				'type'    => 'text',
 				'encrypt' => true,
 				'toupper' => true,
 			),
-			'direct_debit_bic'        => array(
+			'direct_debit_bic'          => array(
 				'label'   => __( 'BIC/SWIFT', 'woocommerce-germanized' ),
 				'id'      => '_direct_debit_bic',
 				'type'    => 'text',
 				'encrypt' => true,
 				'toupper' => true,
 			),
-			'direct_debit_mandate_id' => array(
+			'direct_debit_mandate_id'   => array(
 				'label'   => __( 'Mandate Reference ID', 'woocommerce-germanized' ),
 				'id'      => '_direct_debit_mandate_id',
 				'type'    => 'text',
 				'encrypt' => false,
+			),
+			'direct_debit_mandate_type' => array(
+				'label'   => __( 'Mandate Type', 'woocommerce-germanized' ),
+				'id'      => '_direct_debit_mandate_type',
+				'type'    => 'select',
+				'options' => $this->get_mandate_types(),
+				'encrypt' => false,
+			),
+			'direct_debit_mandate_date' => array(
+				'label'       => __( 'Mandate Date', 'woocommerce-germanized' ),
+				'id'          => '_direct_debit_mandate_date',
+				'type'        => 'date',
+				'placeholder' => 'YYYY-MM-DD',
+				'encrypt'     => false,
 			),
 		);
 
@@ -191,7 +218,6 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		// Order Meta - use woocommerce_checkout_update_order_meta to make sure order id exists when updating mandate id
 		add_action( 'woocommerce_checkout_update_order_meta', array( $this, 'set_order_meta' ), 10, 1 );
 		add_action( 'woocommerce_before_pay_action', array( $this, 'on_pay_for_order' ), 10, 1 );
-		add_action( 'woocommerce_scheduled_subscription_payment', array( $this, 'set_order_meta' ), 10, 2 );
 
 		// Customer Emails
 		add_action( 'woocommerce_email_before_order_table', array( $this, 'email_instructions' ), 10, 3 );
@@ -201,6 +227,8 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		// Order admin
 		add_action( 'woocommerce_admin_order_data_after_order_details', array( $this, 'print_debit_fields' ), 10, 1 );
 		add_action( 'woocommerce_before_order_object_save', array( $this, 'save_debit_fields' ), 10, 1 );
+		add_action( 'woocommerce_before_subscription_object_save', array( $this, 'save_debit_fields' ), 10, 1 );
+		add_action( 'wp_ajax_woocommerce_gzd_direct_debit_load_customer_data', array( $this, 'ajax_load_customer_data' ) );
 
 		add_action( 'wp_ajax_show_direct_debit', array( $this, 'generate_mandate' ) );
 		add_action( 'wp_ajax_nopriv_show_direct_debit', array( $this, 'generate_mandate' ) );
@@ -222,10 +250,6 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 	 * @param WC_Order $order
 	 */
 	public function print_debit_fields( $order ) {
-		if ( $order->get_payment_method() !== $this->id ) {
-			return;
-		}
-
 		$download_url = add_query_arg(
 			array(
 				'download'      => 'true',
@@ -235,21 +259,46 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			admin_url( 'export.php' )
 		);
 		?>
+		<div class="wc-gzd-direct-debit-admin-fields" style="<?php echo esc_attr( $order->get_payment_method() !== $this->id ? 'display: none;' : '' ); ?>">
 		<h3 id="gzd-admin-sepa">
 			<?php esc_html_e( 'SEPA', 'woocommerce-germanized' ); ?>
 
-			<?php if ( ! wc_gzd_order_is_anonymized( $order ) ) : ?>
+			<?php if ( ! wc_gzd_order_is_anonymized( $order ) && 'shop_order' === $order->get_type() && $order->get_payment_method() === $this->id ) : ?>
 				<a href="<?php echo esc_url( $download_url ); ?>" target="_blank" class="download_sepa_xml"><?php esc_html_e( 'SEPA XML', 'woocommerce-germanized' ); ?></a>
 			<?php endif; ?>
+
+			<a href="#" class="wc-gzd-direct-debit-load-customer-data" data-order-id="<?php echo esc_attr( $order->get_id() ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wc-gzd-direct-debit-load-customer-data' ) ); ?>"><?php esc_html_e( 'Load from customer', 'woocommerce-germanized' ); ?></a>
 		</h3>
+
+		<?php if ( $export_date = $this->get_export_date( $order ) ) : ?>
+			<?php /* translators: %s: export date */ ?>
+			<p class="wc-gzd-direct-debit-exported description"><?php printf( esc_html__( 'Exported on %s', 'woocommerce-germanized' ), esc_html( wc_format_datetime( $export_date ) ) ); ?></p>
+		<?php endif; ?>
 
 		<?php
 		foreach ( $this->admin_fields as $key => $field ) :
 			$field['value'] = $this->maybe_decrypt( $order->get_meta( $field['id'] ) );
 
+			if ( 'direct_debit_mandate_type' === $key ) {
+				$field['value'] = $this->get_mandate_type( $order );
+			} elseif ( 'direct_debit_mandate_date' === $key ) {
+				$sign_date      = $this->get_mandate_sign_datetime( $order );
+				$field['value'] = $sign_date ? $sign_date->date( 'Y-m-d' ) : '';
+			}
+
 			switch ( $field['type'] ) {
 				case 'select':
 					woocommerce_wp_select( $field );
+					break;
+				case 'date':
+					$field['type']              = 'text';
+					$field['class']             = 'date-picker';
+					$field['custom_attributes'] = array(
+						'pattern'   => apply_filters( 'woocommerce_date_input_html_pattern', '[0-9]{4}-(0[1-9]|1[012])-(0[1-9]|1[0-9]|2[0-9]|3[01])' ),
+						'maxlength' => 10,
+					);
+
+					woocommerce_wp_text_input( $field );
 					break;
 				default:
 					woocommerce_wp_text_input( $field );
@@ -257,7 +306,111 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			}
 			?>
 		<?php endforeach; ?>
+		</div>
 		<?php
+	}
+
+	/**
+	 * Returns the SEPA data (account data and mandate) the customer has used most recently.
+	 * Prefers the data stored within the customer's latest direct debit order (or subscription)
+	 * and falls back to the account data stored for the customer (if remembering account data is enabled).
+	 *
+	 * @param int $customer_id
+	 * @param int $exclude_order_id
+	 *
+	 * @return array|false
+	 */
+	public function get_customer_sepa_data( $customer_id, $exclude_order_id = 0 ) {
+		$customer_id = absint( $customer_id );
+
+		if ( empty( $customer_id ) ) {
+			return false;
+		}
+
+		$order_types = array( 'shop_order' );
+
+		if ( function_exists( 'wcs_is_subscription' ) ) {
+			$order_types[] = 'shop_subscription';
+		}
+
+		$orders = wc_get_orders(
+			array(
+				'customer_id'    => $customer_id,
+				'payment_method' => $this->id,
+				'type'           => $order_types,
+				'exclude'        => array_filter( array( absint( $exclude_order_id ) ) ),
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+				'limit'          => 10,
+			)
+		);
+
+		foreach ( $orders as $order ) {
+			$iban = $this->maybe_decrypt( $order->get_meta( '_direct_debit_iban' ) );
+
+			if ( empty( $iban ) ) {
+				continue;
+			}
+
+			$mandate_type = $this->get_mandate_type( $order );
+			$mandate_date = $this->get_mandate_sign_datetime( $order );
+
+			/**
+			 * A first debit of a recurring mandate is followed by recurring debits.
+			 */
+			if ( Digitick\Sepa\PaymentInformation::S_FIRST === $mandate_type ) {
+				$mandate_type = Digitick\Sepa\PaymentInformation::S_RECURRING;
+			}
+
+			return array(
+				'holder'       => $order->get_meta( '_direct_debit_holder' ),
+				'iban'         => $iban,
+				'bic'          => $this->maybe_decrypt( $order->get_meta( '_direct_debit_bic' ) ),
+				'mandate_id'   => $this->get_mandate_id( $order ),
+				'mandate_type' => $mandate_type,
+				'mandate_date' => $mandate_date ? $mandate_date->date( 'Y-m-d' ) : '',
+				'source'       => $order->get_id(),
+			);
+		}
+
+		$account_data = $this->get_user_account_data( $customer_id );
+
+		if ( ! empty( $account_data['iban'] ) ) {
+			return array_merge(
+				$account_data,
+				array(
+					'mandate_id'   => '',
+					'mandate_type' => '',
+					'mandate_date' => '',
+					'source'       => 0,
+				)
+			);
+		}
+
+		return false;
+	}
+
+	public function ajax_load_customer_data() {
+		check_ajax_referer( 'wc-gzd-direct-debit-load-customer-data', 'security' );
+
+		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'woocommerce-germanized' ) ) );
+		}
+
+		$customer_id = isset( $_POST['customer_id'] ) ? absint( wp_unslash( $_POST['customer_id'] ) ) : 0;
+		$order_id    = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
+
+		if ( empty( $customer_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please choose a customer first.', 'woocommerce-germanized' ) ) );
+		}
+
+		$data = $this->get_customer_sepa_data( $customer_id, $order_id );
+
+		if ( ! $data ) {
+			wp_send_json_error( array( 'message' => __( 'No SEPA data found for this customer.', 'woocommerce-germanized' ) ) );
+		}
+
+		wp_send_json_success( $data );
 	}
 
 	/**
@@ -285,10 +438,33 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 					$data = strtoupper( $data );
 				}
 
-				if ( 'direct_debit_iban' === $field ) {
+				if ( 'direct_debit_iban' === $key ) {
 					$data = $this->sanitize_iban( $data );
-				} elseif ( 'direct_debit_bic' === $field ) {
+				} elseif ( 'direct_debit_bic' === $key ) {
 					$data = $this->sanitize_bic( $data );
+				} elseif ( 'direct_debit_mandate_type' === $key ) {
+					if ( ! array_key_exists( $data, $this->get_mandate_types() ) ) {
+						continue;
+					}
+				} elseif ( 'direct_debit_mandate_date' === $key ) {
+					if ( empty( $data ) ) {
+						$order->delete_meta_data( $field['id'] );
+						continue;
+					}
+
+					if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $data ) ) {
+						continue;
+					}
+
+					$current = $this->get_mandate_sign_datetime( $order );
+
+					// Do not store the date in case it is unchanged to prevent overriding the exact (checkout) time or the order date fallback.
+					if ( $current && $current->date( 'Y-m-d' ) === $data ) {
+						continue;
+					}
+
+					// Use midday (local time) to prevent the date from shifting while converting between timezones.
+					$data = wc_string_to_datetime( $data . ' 12:00:00' )->getTimestamp();
 				}
 
 				if ( ! empty( $data ) && $field['encrypt'] ) {
@@ -376,9 +552,10 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			$args['content'] = 'sepa';
 
 			if ( isset( $_GET['sepa_start_date'] ) || isset( $_GET['sepa_end_date'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$args['start_date']  = ( isset( $_GET['sepa_start_date'] ) ? sanitize_text_field( wp_unslash( $_GET['sepa_start_date'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$args['end_date']    = ( isset( $_GET['sepa_end_date'] ) ? sanitize_text_field( wp_unslash( $_GET['sepa_end_date'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$args['unpaid_only'] = ( isset( $_GET['sepa_unpaid_only'] ) ? 1 : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$args['start_date']        = ( isset( $_GET['sepa_start_date'] ) ? sanitize_text_field( wp_unslash( $_GET['sepa_start_date'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$args['end_date']          = ( isset( $_GET['sepa_end_date'] ) ? sanitize_text_field( wp_unslash( $_GET['sepa_end_date'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$args['unpaid_only']       = ( isset( $_GET['sepa_unpaid_only'] ) ? 1 : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$args['not_exported_only'] = ( isset( $_GET['sepa_not_exported_only'] ) ? 1 : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			} elseif ( isset( $_GET['sepa_order_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				$args['order_id'] = absint( $_GET['sepa_order_id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			}
@@ -470,6 +647,17 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 
 			remove_filter( 'woocommerce_order_data_store_cpt_get_orders_query', array( $this, 'unpaid_order_query' ), 10 );
 			remove_filter( 'woocommerce_orders_table_query_clauses', array( $this, 'unpaid_order_hpos_query' ), 10 );
+
+			if ( isset( $args['not_exported_only'] ) && 1 === $args['not_exported_only'] ) {
+				$orders = array_values(
+					array_filter(
+						$orders,
+						function ( $order ) {
+							return ! $this->is_exported( $order );
+						}
+					)
+				);
+			}
 		}
 
 		/**
@@ -486,144 +674,18 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		$direct_debit     = false;
 		$direct_debit_xml = '';
 
+		if ( empty( $orders ) ) {
+			wp_die( esc_html__( 'No direct debit orders found that match the selected filters.', 'woocommerce-germanized' ), esc_html__( 'SEPA XML Export', 'woocommerce-germanized' ), array( 'back_link' => true ) );
+		}
+
 		if ( ! empty( $orders ) ) {
-
-			/**
-			 * Filter to adjust direct debit SEPA XML message id.
-			 *
-			 * @param string $message_id The message id.
-			 *
-			 * @since 1.8.5
-			 *
-			 */
-			$msg_id       = apply_filters( 'woocommerce_gzd_direct_debit_sepa_xml_msg_id', $this->company_account_bic . '00' . date( 'YmdHis', time() ) ); // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date
-			$direct_debit = Digitick\Sepa\TransferFile\Factory\TransferFileFacadeFactory::createDirectDebit( $msg_id, $this->company_account_holder, $this->pain_format );
-
-			/**
-			 * Filter to adjust the direct debit SEPA XML exporter instance.
-			 *
-			 * @param Digitick\Sepa\TransferFile\Facade\CustomerDirectDebitFacade $direct_debit Exporter instance.
-			 *
-			 * @since 1.8.5
-			 *
-			 */
-			$direct_debit = apply_filters( 'woocommerce_gzd_direct_debit_sepa_xml_exporter', $direct_debit );
-
-			// Group orders by their mandate type to only add one payment per mandate type group.
-			$mandate_type_groups = array();
-
-			/**
-			 * The XML to output
-			 */
-			$direct_debit_xml = '';
-
 			try {
-				foreach ( $orders as $order ) {
-					$mandate_type = $this->get_mandate_type( $order );
-					$payment_id   = false;
-
-					if ( ! array_key_exists( $mandate_type, $mandate_type_groups ) ) {
-						$payment_id = 'PMT-ID-' . date( 'YmdHis', time() ) . '-' . strtolower( $mandate_type );  // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date
-
-						/**
-						 * Filter that allows adjusting direct debit SEPA XML Export payment data.
-						 *
-						 * @param array $args Payment arguments.
-						 * @param WC_GZD_Gateway_Direct_Debit $gateway The gateway instance.
-						 * @param string $mandate_type The mandate type.
-						 *
-						 * @since 1.8.5
-						 *
-						 */
-						$payment_info = $direct_debit->addPaymentInfo(
-							$payment_id,
-							apply_filters(
-								'woocommerce_gzd_direct_debit_sepa_xml_exporter_payment_args',
-								array(
-									'id'                  => $payment_id,
-									'creditorName'        => $this->company_account_holder,
-									'creditorAccountIBAN' => $this->sanitize_iban( $this->company_account_iban ),
-									'creditorAgentBIC'    => $this->sanitize_bic( $this->company_account_bic ),
-									'seqType'             => $mandate_type,
-									'creditorId'          => $this->clean_whitespaces( $this->company_identification_number ),
-									'dueDate'             => date_i18n( 'Y-m-d', $this->get_debit_date( $order ) ),
-								),
-								$this,
-								$mandate_type
-							)
-						);
-
-						$batch_booking = apply_filters( 'woocommerce_gzd_direct_debit_sepa_xml_exporter_batch_booking', null, $this );
-
-						if ( ! is_null( $batch_booking ) ) {
-							$payment_info->setBatchBooking( $batch_booking );
-						}
-
-						$mandate_type_groups[ $mandate_type ] = $payment_id;
-
-					} elseif ( isset( $mandate_type_groups[ $mandate_type ] ) ) {
-						$payment_id = $mandate_type_groups[ $mandate_type ];
-					}
-
-					if ( false === $payment_id ) {
-						continue;
-					}
-
-					$amount_in_cents    = round( ( $order->get_total() - $order->get_total_refunded() ) * 100 );
-					$order_street_parts = $this->get_street_parts( $order->get_billing_address_1() );
-
-					/**
-					 * Filter that allows adjusting direct debit SEPA XML Export transfer data per order.
-					 *
-					 * @param array $args Transfer data.
-					 * @param WC_GZD_Gateway_Direct_Debit $gateway The gateway instance.
-					 * @param WC_Order $order The order object.
-					 *
-					 * @since 1.8.5
-					 *
-					 */
-					$direct_debit->addTransfer(
-						$payment_id,
-						apply_filters(
-							'woocommerce_gzd_direct_debit_sepa_xml_exporter_transfer_args',
-							array(
-								'amount'                => $amount_in_cents,
-								'debtorIban'            => $this->sanitize_iban( $this->maybe_decrypt( $order->get_meta( '_direct_debit_iban' ) ) ),
-								'debtorBic'             => $this->sanitize_bic( $this->maybe_decrypt( $order->get_meta( '_direct_debit_bic' ) ) ),
-								'debtorName'            => $order->get_meta( '_direct_debit_holder' ),
-								'debtorCountry'         => $order->get_billing_country(),
-								'debtorAdrLine'         => array_filter( array( trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() ), trim( $order->get_billing_postcode() . ' ' . $order->get_billing_city() ) ) ),
-								'postCode'              => $order->get_billing_postcode(),
-								'townName'              => $order->get_billing_city(),
-								'streetName'            => $order_street_parts['street'],
-								'buildingNumber'        => $order_street_parts['number'],
-								'floorNumber'           => '',
-								'debtorMandate'         => $this->get_mandate_id( $order ),
-								'debtorMandateSignDate' => date_i18n( 'Y-m-d', $this->get_mandate_sign_date( $order ) ),
-								/**
-								 * Filter that allows adjusting the purpose of a SEPA direct debit.
-								 *
-								 * @param string $purpose The SEPA purpose.
-								 * @param WC_Order $order The order object.
-								 *
-								 * @since 1.8.5
-								 *
-								 */
-								'remittanceInformation' => apply_filters( 'woocommerce_germanized_direct_debit_purpose', sprintf( __( 'Order %s', 'woocommerce-germanized' ), $order->get_order_number() ), $order ),
-							),
-							$this,
-							$order
-						)
-					);
-				}
-
-				/**
-				 * Generate XML
-				 */
-				$direct_debit_xml = $direct_debit->asXML();
+				$direct_debit_xml = $this->get_sepa_xml( $orders );
 			} catch ( Exception $e ) {
 				wp_die( esc_html( $e->getMessage() ) );
 			}
+
+			$this->mark_orders_exported( $orders );
 		}
 
 		header( 'Content-Description: File Transfer' );
@@ -634,6 +696,252 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		header( 'Expires: 0' );
 		echo $direct_debit_xml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		exit();
+	}
+
+	/**
+	 * Generates a mandate id based on the mandate id format, e.g. MANDAT{id}.
+	 *
+	 * @param string $reference The reference replacing the {id} placeholder, e.g. the order number.
+	 *
+	 * @return string Empty string in case mandate id generation is disabled.
+	 */
+	public function generate_mandate_id_by_reference( $reference ) {
+		if ( 'yes' !== $this->generate_mandate_id ) {
+			return '';
+		}
+
+		return str_replace( '{id}', $reference, $this->mandate_id_format );
+	}
+
+	/**
+	 * Whether the order has already been included within a SEPA XML export.
+	 * The flag contains the order id to ignore flags copied from other orders, e.g. while duplicating orders.
+	 *
+	 * @param WC_Order $order
+	 *
+	 * @return bool
+	 */
+	public function is_exported( $order ) {
+		return absint( $order->get_meta( '_direct_debit_exported' ) ) === $order->get_id();
+	}
+
+	/**
+	 * Returns the date the order has been included within a SEPA XML export the last time.
+	 *
+	 * @param WC_Order $order
+	 *
+	 * @return WC_DateTime|null
+	 */
+	public function get_export_date( $order ) {
+		$timestamp = $order->get_meta( '_direct_debit_exported_date' );
+
+		if ( ! $this->is_exported( $order ) || ! is_numeric( $timestamp ) ) {
+			return null;
+		}
+
+		$datetime = new WC_DateTime( '@' . absint( $timestamp ), new DateTimeZone( 'UTC' ) );
+
+		if ( get_option( 'timezone_string' ) ) {
+			$datetime->setTimezone( new DateTimeZone( wc_timezone_string() ) );
+		} else {
+			$datetime->set_utc_offset( wc_timezone_offset() );
+		}
+
+		return $datetime;
+	}
+
+	/**
+	 * @param WC_Order[] $orders
+	 */
+	public function mark_orders_exported( $orders ) {
+		/**
+		 * Filter to disable marking orders as exported after a SEPA XML export.
+		 *
+		 * @param bool $mark Whether to mark the orders as exported.
+		 * @param WC_Order[] $orders The exported orders.
+		 *
+		 * @since 4.2.2
+		 */
+		if ( ! apply_filters( 'woocommerce_gzd_direct_debit_mark_orders_exported', true, $orders ) ) {
+			return;
+		}
+
+		foreach ( $orders as $order ) {
+			$order->update_meta_data( '_direct_debit_exported', $order->get_id() );
+			$order->update_meta_data( '_direct_debit_exported_date', time() );
+			$order->add_order_note( __( 'Order has been exported via SEPA XML.', 'woocommerce-germanized' ) );
+			$order->save();
+		}
+	}
+
+	/**
+	 * Returns the SEPA XML (pain.008) for the given direct debit orders.
+	 *
+	 * @param WC_Order[] $orders
+	 *
+	 * @return string
+	 * @throws Exception
+	 */
+	public function get_sepa_xml( $orders ) {
+		/**
+		 * Filter to adjust direct debit SEPA XML message id.
+		 *
+		 * @param string $message_id The message id.
+		 *
+		 * @since 1.8.5
+		 *
+		 */
+		$msg_id       = apply_filters( 'woocommerce_gzd_direct_debit_sepa_xml_msg_id', $this->company_account_bic . '00' . date( 'YmdHis', time() ) ); // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date
+		$direct_debit = Digitick\Sepa\TransferFile\Factory\TransferFileFacadeFactory::createDirectDebit( $msg_id, $this->company_account_holder, $this->pain_format );
+
+		/**
+		 * Filter to adjust the direct debit SEPA XML exporter instance.
+		 *
+		 * @param Digitick\Sepa\TransferFile\Facade\CustomerDirectDebitFacade $direct_debit Exporter instance.
+		 *
+		 * @since 1.8.5
+		 *
+		 */
+		$direct_debit = apply_filters( 'woocommerce_gzd_direct_debit_sepa_xml_exporter', $direct_debit );
+
+		/**
+		 * Group orders by their mandate type (sequence type) and collection date as each payment
+		 * information block contains exactly one sequence type and one requested collection date.
+		 */
+		$payment_groups = array();
+
+		foreach ( $orders as $order ) {
+			$mandate_type    = $this->get_mandate_type( $order );
+			$collection_date = $this->get_collection_date( $order );
+			$group_key       = $mandate_type . '_' . $collection_date;
+			$payment_id      = false;
+
+			if ( ! array_key_exists( $group_key, $payment_groups ) ) {
+				$payment_id = 'PMT-ID-' . date( 'YmdHis', time() ) . '-' . strtolower( $mandate_type ) . '-' . ( count( $payment_groups ) + 1 );  // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date
+
+				/**
+				 * Filter that allows adjusting direct debit SEPA XML Export payment data.
+				 *
+				 * @param array $args Payment arguments.
+				 * @param WC_GZD_Gateway_Direct_Debit $gateway The gateway instance.
+				 * @param string $mandate_type The mandate type.
+				 * @param string $collection_date The requested collection date (Y-m-d).
+				 *
+				 * @since 1.8.5
+				 *
+				 */
+				$payment_info = $direct_debit->addPaymentInfo(
+					$payment_id,
+					apply_filters(
+						'woocommerce_gzd_direct_debit_sepa_xml_exporter_payment_args',
+						array(
+							'id'                  => $payment_id,
+							'creditorName'        => $this->company_account_holder,
+							'creditorAccountIBAN' => $this->sanitize_iban( $this->company_account_iban ),
+							'creditorAgentBIC'    => $this->sanitize_bic( $this->company_account_bic ),
+							'seqType'             => $mandate_type,
+							'creditorId'          => $this->clean_whitespaces( $this->company_identification_number ),
+							'dueDate'             => $collection_date,
+						),
+						$this,
+						$mandate_type,
+						$collection_date
+					)
+				);
+
+				$batch_booking = apply_filters( 'woocommerce_gzd_direct_debit_sepa_xml_exporter_batch_booking', null, $this );
+
+				if ( ! is_null( $batch_booking ) ) {
+					$payment_info->setBatchBooking( $batch_booking );
+				}
+
+				$payment_groups[ $group_key ] = $payment_id;
+			} else {
+				$payment_id = $payment_groups[ $group_key ];
+			}
+
+			if ( false === $payment_id ) {
+				continue;
+			}
+
+			$amount_in_cents    = round( ( $order->get_total() - $order->get_total_refunded() ) * 100 );
+			$order_street_parts = $this->get_street_parts( $order->get_billing_address_1() );
+
+			/**
+			 * Filter that allows adjusting direct debit SEPA XML Export transfer data per order.
+			 *
+			 * @param array $args Transfer data.
+			 * @param WC_GZD_Gateway_Direct_Debit $gateway The gateway instance.
+			 * @param WC_Order $order The order object.
+			 *
+			 * @since 1.8.5
+			 *
+			 */
+			$direct_debit->addTransfer(
+				$payment_id,
+				apply_filters(
+					'woocommerce_gzd_direct_debit_sepa_xml_exporter_transfer_args',
+					array(
+						'amount'                => $amount_in_cents,
+						'debtorIban'            => $this->sanitize_iban( $this->maybe_decrypt( $order->get_meta( '_direct_debit_iban' ) ) ),
+						'debtorBic'             => $this->sanitize_bic( $this->maybe_decrypt( $order->get_meta( '_direct_debit_bic' ) ) ),
+						'debtorName'            => $order->get_meta( '_direct_debit_holder' ),
+						'debtorCountry'         => $order->get_billing_country(),
+						'debtorAdrLine'         => array_filter( array( trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() ), trim( $order->get_billing_postcode() . ' ' . $order->get_billing_city() ) ) ),
+						'postCode'              => $order->get_billing_postcode(),
+						'townName'              => $order->get_billing_city(),
+						'streetName'            => $order_street_parts['street'],
+						'buildingNumber'        => $order_street_parts['number'],
+						'floorNumber'           => '',
+						'debtorMandate'         => $this->get_mandate_id( $order ),
+						'debtorMandateSignDate' => date_i18n( 'Y-m-d', $this->get_mandate_sign_date( $order ) ),
+						/**
+						 * Filter that allows adjusting the purpose of a SEPA direct debit.
+						 *
+						 * @param string $purpose The SEPA purpose.
+						 * @param WC_Order $order The order object.
+						 *
+						 * @since 1.8.5
+						 *
+						 */
+						'remittanceInformation' => apply_filters( 'woocommerce_germanized_direct_debit_purpose', sprintf( __( 'Order %s', 'woocommerce-germanized' ), $order->get_order_number() ), $order ),
+					),
+					$this,
+					$order
+				)
+			);
+		}
+
+		/**
+		 * Generate XML
+		 */
+		$direct_debit_xml = $direct_debit->asXML();
+
+		return $direct_debit_xml;
+	}
+
+	/**
+	 * Returns the requested collection date (Y-m-d) of an order: the debit date (order date plus debit days)
+	 * but at least the next day as banks do not accept collection dates in the past (e.g. for exports of older orders).
+	 *
+	 * @param WC_Order $order
+	 *
+	 * @return string
+	 */
+	public function get_collection_date( $order ) {
+		$debit_date = date_i18n( 'Y-m-d', $this->get_debit_date( $order ) );
+		$tomorrow   = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' +1 day' ) );
+
+		/**
+		 * Filter to adjust the requested collection date used within the SEPA XML export.
+		 *
+		 * @param string $collection_date The collection date (Y-m-d).
+		 * @param WC_Order $order The order object.
+		 * @param WC_GZD_Gateway_Direct_Debit $gateway The gateway instance.
+		 *
+		 * @since 4.2.2
+		 */
+		return apply_filters( 'woocommerce_gzd_direct_debit_collection_date', max( $debit_date, $tomorrow ), $order, $this );
 	}
 
 	/**
@@ -650,7 +958,7 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			if ( $mandate_id && ! empty( $mandate_id ) ) {
 				$id = $mandate_id;
 			} else {
-				$id = ( 'yes' === $this->generate_mandate_id ? str_replace( '{id}', $order->get_order_number(), $this->mandate_id_format ) : '' );
+				$id = $this->generate_mandate_id_by_reference( $order->get_order_number() );
 			}
 		}
 
@@ -683,9 +991,90 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 	 * @return false|int|null
 	 */
 	public function get_mandate_sign_date( $order ) {
-		$date = $order->get_meta( '_direct_debit_mandate_date' ) ? $order->get_meta( '_direct_debit_mandate_date' ) : $order->get_date_created()->getTimestamp();
+		$date = $order->get_meta( '_direct_debit_mandate_date' ) ? $order->get_meta( '_direct_debit_mandate_date' ) : ( $order->get_date_created() ? $order->get_date_created()->getTimestamp() : null );
 
 		return $date;
+	}
+
+	/**
+	 * Returns the mandate sign date in the shop's timezone.
+	 *
+	 * @param WC_Order $order
+	 *
+	 * @return WC_DateTime|null
+	 */
+	public function get_mandate_sign_datetime( $order ) {
+		$timestamp = $this->get_mandate_sign_date( $order );
+
+		if ( ! $timestamp || ! is_numeric( $timestamp ) ) {
+			return null;
+		}
+
+		$datetime = new WC_DateTime( '@' . absint( $timestamp ), new DateTimeZone( 'UTC' ) );
+
+		if ( get_option( 'timezone_string' ) ) {
+			$datetime->setTimezone( new DateTimeZone( wc_timezone_string() ) );
+		} else {
+			$datetime->set_utc_offset( wc_timezone_offset() );
+		}
+
+		return $datetime;
+	}
+
+	/**
+	 * @return array
+	 */
+	public function get_mandate_types() {
+		return array(
+			Digitick\Sepa\PaymentInformation::S_ONEOFF    => __( 'One-off (OOFF)', 'woocommerce-germanized' ),
+			Digitick\Sepa\PaymentInformation::S_FIRST     => __( 'First of a recurring series (FRST)', 'woocommerce-germanized' ),
+			Digitick\Sepa\PaymentInformation::S_RECURRING => __( 'Recurring (RCUR)', 'woocommerce-germanized' ),
+			Digitick\Sepa\PaymentInformation::S_FINAL     => __( 'Final of a recurring series (FNAL)', 'woocommerce-germanized' ),
+		);
+	}
+
+	/**
+	 * @param string $mandate_type
+	 *
+	 * @return string
+	 */
+	public function get_mandate_type_text( $mandate_type ) {
+		return Digitick\Sepa\PaymentInformation::S_ONEOFF === $mandate_type ? __( 'a single payment', 'woocommerce-germanized' ) : __( 'recurring payments', 'woocommerce-germanized' );
+	}
+
+	/**
+	 * Returns the meta keys holding the SEPA account data and mandate of an order.
+	 *
+	 * @return string[]
+	 */
+	public function get_order_meta_keys() {
+		return array(
+			'_direct_debit_holder',
+			'_direct_debit_iban',
+			'_direct_debit_bic',
+			'_direct_debit_mandate_id',
+			'_direct_debit_mandate_type',
+			'_direct_debit_mandate_date',
+			'_direct_debit_mandate_mail',
+		);
+	}
+
+	/**
+	 * Copies the SEPA account data and mandate from one order (or subscription) to another.
+	 *
+	 * @param WC_Order $from
+	 * @param WC_Order $to
+	 */
+	public function copy_order_data( $from, $to ) {
+		foreach ( $this->get_order_meta_keys() as $meta_key ) {
+			$value = $from->get_meta( $meta_key );
+
+			if ( '' === $value || null === $value ) {
+				$to->delete_meta_data( $meta_key );
+			} else {
+				$to->update_meta_data( $meta_key, $value );
+			}
+		}
 	}
 
 	/**
@@ -697,6 +1086,115 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		$type = $order->get_meta( '_direct_debit_mandate_type' );
 
 		return ( empty( $type ) ? Digitick\Sepa\PaymentInformation::S_ONEOFF : $type );
+	}
+
+	/**
+	 * Returns the status of a direct debit order after the customer has paid for it (or after a renewal order has been created).
+	 *
+	 * @param WC_Order|null $order
+	 *
+	 * @return string Either on-hold or processing (paid).
+	 */
+	public function get_default_order_status( $order = null ) {
+		$status = in_array( $this->order_status, array( 'on-hold', 'processing', 'confirmed' ), true ) ? $this->order_status : 'on-hold';
+
+		if ( 'confirmed' === $status ) {
+			$status = ( $order && $this->is_mandate_confirmed( $order ) ) ? 'processing' : 'on-hold';
+		}
+
+		/**
+		 * Filter that allows default direct debit gateway order status.
+		 *
+		 * @param string $status The default order status, e.g. on-hold or processing.
+		 * @param WC_Order|null $order The order object.
+		 *
+		 * @since 1.8.5
+		 *
+		 */
+		return apply_filters( 'woocommerce_gzd_direct_debit_default_status', $status, $order );
+	}
+
+	/**
+	 * Whether the mandate (mandate id and account) of the order has already been confirmed, i.e.
+	 * another order debited with the same mandate and account has been marked as paid manually
+	 * (not automatically by the gateway) and has not been marked as failed, cancelled or refunded since.
+	 *
+	 * @param WC_Order $order
+	 *
+	 * @return bool
+	 */
+	public function is_mandate_confirmed( $order ) {
+		$mandate_id = $order->get_meta( '_direct_debit_mandate_id' );
+		$iban       = $this->sanitize_iban( $this->maybe_decrypt( $order->get_meta( '_direct_debit_iban' ) ) );
+		$confirmed  = false;
+
+		if ( ! empty( $mandate_id ) && ! empty( $iban ) ) {
+			$orders = wc_get_orders(
+				array(
+					'type'           => 'shop_order',
+					'payment_method' => $this->id,
+					'status'         => wc_get_is_paid_statuses(),
+					'exclude'        => array_filter( array( $order->get_id() ) ),
+					'limit'          => 20,
+					'orderby'        => 'date',
+					'order'          => 'DESC',
+					/**
+					 * Use meta_key/meta_value as meta_query is not supported by the CPT order data store.
+					 */
+					'meta_key'       => '_direct_debit_mandate_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'meta_value'     => $mandate_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				)
+			);
+
+			foreach ( $orders as $paid_order ) {
+				if ( $paid_order->get_meta( '_direct_debit_mandate_id' ) !== $mandate_id ) {
+					continue;
+				}
+
+				/**
+				 * The flag contains the order id to ignore flags copied from other orders, e.g. while duplicating orders.
+				 */
+				if ( absint( $paid_order->get_meta( '_direct_debit_paid_automatically' ) ) === $paid_order->get_id() ) {
+					continue;
+				}
+
+				if ( $this->sanitize_iban( $this->maybe_decrypt( $paid_order->get_meta( '_direct_debit_iban' ) ) ) === $iban ) {
+					$confirmed = true;
+					break;
+				}
+			}
+		}
+
+		/**
+		 * Filter whether the mandate of a direct debit order has already been confirmed.
+		 *
+		 * @param bool $confirmed Whether the mandate is confirmed.
+		 * @param WC_Order $order The order object.
+		 *
+		 * @since 4.2.2
+		 */
+		return apply_filters( 'woocommerce_gzd_direct_debit_mandate_is_confirmed', $confirmed, $order );
+	}
+
+	/**
+	 * Updates the order status based on the default order status: Either marks the order as paid
+	 * or places the order on-hold awaiting the direct debit.
+	 *
+	 * @param WC_Order $order
+	 */
+	public function update_order_status( $order ) {
+		$status = $this->get_default_order_status( $order );
+
+		if ( 'processing' === $status ) {
+			/**
+			 * Orders marked as paid automatically do not confirm the mandate.
+			 */
+			$order->update_meta_data( '_direct_debit_paid_automatically', $order->get_id() );
+			$order->add_order_note( __( 'The order will be collected via SEPA direct debit and has been marked as paid.', 'woocommerce-germanized' ) );
+			$order->payment_complete();
+		} else {
+			$order->update_status( $status, __( 'Awaiting Direct Debit Payment', 'woocommerce-germanized' ) );
+		}
 	}
 
 	/**
@@ -719,8 +1217,18 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			__( 'BIC/SWIFT', 'woocommerce-germanized' ) => $this->maybe_decrypt( $order->get_meta( '_direct_debit_bic' ) ),
 		);
 
-		if ( $sent_to_admin ) {
+		$send_pre_notification = apply_filters( 'woocommerce_gzd_direct_debit_send_pre_notification', ( 'yes' === $this->enable_pre_notification && ! $sent_to_admin ), $this );
+
+		/**
+		 * The pre-notification contains the mandate reference and creditor identifier to allow
+		 * the customer to assign the debit.
+		 */
+		if ( $sent_to_admin || $send_pre_notification ) {
 			$sepa_fields[ __( 'Mandate Reference ID', 'woocommerce-germanized' ) ] = $this->get_mandate_id( $order );
+
+			if ( $creditor_id = $this->clean_whitespaces( $this->company_identification_number ) ) {
+				$sepa_fields[ __( 'Creditor Identifier', 'woocommerce-germanized' ) ] = $creditor_id;
+			}
 		}
 
 		$debit_date = $this->get_debit_date( $order );
@@ -741,7 +1249,7 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			'emails/email-sepa-data.php',
 			array(
 				'fields'                => $sepa_fields,
-				'send_pre_notification' => apply_filters( 'woocommerce_gzd_direct_debit_send_pre_notification', ( 'yes' === $this->enable_pre_notification && ! $sent_to_admin ), $this ),
+				'send_pre_notification' => $send_pre_notification,
 				'pre_notification_text' => $pre_notification_text,
 			)
 		);
@@ -836,11 +1344,30 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		$order->update_meta_data( '_direct_debit_iban', $iban );
 		$order->update_meta_data( '_direct_debit_bic', $bic );
 
-		// Generate mandate id if applicable
-		$mandate_id = $this->get_mandate_id( $order );
+		/**
+		 * Filter to adjust the mandate id stored for an order (or subscription) the customer
+		 * has just issued a mandate for, e.g. to issue a new mandate id after changing the account data.
+		 *
+		 * @param string $mandate_id The mandate id (an existing or a generated mandate id).
+		 * @param WC_Order $order The order object.
+		 *
+		 * @since 4.2.2
+		 */
+		$mandate_id = apply_filters( 'woocommerce_gzd_direct_debit_order_mandate_id', $this->get_mandate_id( $order ), $order );
 
 		$order->update_meta_data( '_direct_debit_mandate_id', $mandate_id );
-		$order->update_meta_data( '_direct_debit_mandate_type', Digitick\Sepa\PaymentInformation::S_ONEOFF );
+		/**
+		 * Filter to adjust the mandate type stored for an order (or subscription) the customer
+		 * has just issued a mandate for, e.g. a recurring mandate (RCUR) for subscriptions.
+		 *
+		 * @param string $mandate_type The mandate type, e.g. OOFF.
+		 * @param WC_Order $order The order object.
+		 *
+		 * @since 4.2.2
+		 */
+		$mandate_type = apply_filters( 'woocommerce_gzd_direct_debit_order_mandate_type', Digitick\Sepa\PaymentInformation::S_ONEOFF, $order );
+
+		$order->update_meta_data( '_direct_debit_mandate_type', array_key_exists( $mandate_type, $this->get_mandate_types() ) ? $mandate_type : Digitick\Sepa\PaymentInformation::S_ONEOFF );
 		$order->update_meta_data( '_direct_debit_mandate_date', time() );
 		$order->update_meta_data( '_direct_debit_mandate_mail', $order->get_billing_email() );
 
@@ -922,16 +1449,8 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		$params['account_swift'] = $this->sanitize_bic( isset( $_REQUEST['account_swift'] ) ? wp_unslash( $_REQUEST['account_swift'] ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$params['country']       = ( isset( $_REQUEST['country'] ) && isset( WC()->countries->countries[ wc_clean( wp_unslash( $_REQUEST['country'] ) ) ] ) ? WC()->countries->countries[ wc_clean( wp_unslash( $_REQUEST['country'] ) ) ] : '' );
 
-		/**
-		 * Filter to adjust the default mandate type text.
-		 *
-		 * @param string $text The mandate type text.
-		 *
-		 * @since 1.8.5
-		 */
-		$params['mandate_type_text'] = apply_filters( 'woocommerce_gzd_direct_debit_mandate_type_text', __( 'a single payment', 'woocommerce-germanized' ) );
-
 		$order_key = isset( $_REQUEST['order_key'] ) ? wc_clean( wp_unslash( $_REQUEST['order_key'] ) ) : '';
+		$order     = false;
 
 		if ( ! empty( $order_key ) ) {
 			$order_id = wc_get_order_id_by_order_key( $order_key );
@@ -942,9 +1461,30 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 					$params['postcode'] = $order->get_billing_postcode();
 					$params['city']     = $order->get_billing_city();
 					$params['country']  = $order->get_billing_country();
+				} else {
+					$order = false;
 				}
 			}
 		}
+
+		/**
+		 * Filter to adjust the mandate type of the mandate the customer is about to issue (e.g. during checkout).
+		 *
+		 * @param string $mandate_type The mandate type, e.g. OOFF.
+		 * @param WC_Order|false $order The order in case the customer pays for an existing order.
+		 *
+		 * @since 4.2.2
+		 */
+		$mandate_type = apply_filters( 'woocommerce_gzd_direct_debit_checkout_mandate_type', Digitick\Sepa\PaymentInformation::S_ONEOFF, $order );
+
+		/**
+		 * Filter to adjust the default mandate type text.
+		 *
+		 * @param string $text The mandate type text.
+		 *
+		 * @since 1.8.5
+		 */
+		$params['mandate_type_text'] = apply_filters( 'woocommerce_gzd_direct_debit_mandate_type_text', $this->get_mandate_type_text( $mandate_type ) );
 
 		echo wp_kses_post( $this->generate_mandate_text( apply_filters( 'woocommerce_gzd_direct_debit_mandate_checkout_placeholders', $params ) ) );
 		exit();
@@ -978,7 +1518,7 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			 * @since 1.8.5
 			 *
 			 */
-			'mandate_type_text' => apply_filters( 'woocommerce_gzd_direct_debit_mandate_type_order_text', __( 'a single payment', 'woocommerce-germanized' ), $order ),
+			'mandate_type_text' => apply_filters( 'woocommerce_gzd_direct_debit_mandate_type_order_text', $this->get_mandate_type_text( $this->get_mandate_type( $order ) ), $order ),
 		);
 
 		return $this->generate_mandate_text( apply_filters( 'woocommerce_gzd_direct_debit_mandate_order_placeholders', $params, $order ) );
@@ -1141,6 +1681,19 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 				'description' => __( 'This option inserts a standard text containing a pre-notification for the customer.', 'woocommerce-germanized' ),
 				'default'     => 'yes',
 			),
+			'order_status'                  => array(
+				'title'       => __( 'Order status', 'woocommerce-germanized' ),
+				'type'        => 'select',
+				'class'       => 'wc-enhanced-select',
+				'description' => __( 'Choose whether direct debit orders (incl. subscription renewals) are placed on-hold until you have confirmed the payment manually or marked as paid immediately. A mandate is confirmed as soon as you have manually marked an order debited with that mandate (and account) as paid, e.g. the first order of a subscription. A returned direct debit needs to be marked as failed. On-hold subscription renewals suspend the subscription until the payment has been confirmed.', 'woocommerce-germanized' ),
+				'desc_tip'    => true,
+				'default'     => 'confirmed',
+				'options'     => array(
+					'on-hold'    => __( 'On hold until the payment has been confirmed', 'woocommerce-germanized' ),
+					'confirmed'  => __( 'On hold for new mandates, processing for confirmed mandates', 'woocommerce-germanized' ),
+					'processing' => __( 'Processing (mark as paid immediately)', 'woocommerce-germanized' ),
+				),
+			),
 			'debit_days'                    => array(
 				'title'       => __( 'Debit days', 'woocommerce-germanized' ),
 				'type'        => 'number',
@@ -1301,6 +1854,15 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		if ( ! preg_match( '/^([a-zA-Z]){4}([a-zA-Z]){2}([0-9a-zA-Z]){2}([0-9a-zA-Z]{3})?$/', $bic ) ) {
 			wc_add_notice( __( 'Your BIC seems to be invalid.', 'woocommerce-germanized' ), 'error' );
 		}
+
+		/**
+		 * Fires after the direct debit fields have been validated.
+		 *
+		 * @param WC_GZD_Gateway_Direct_Debit $gateway The gateway instance.
+		 *
+		 * @since 4.2.2
+		 */
+		do_action( 'woocommerce_gzd_direct_debit_validate_fields', $this );
 	}
 
 	public function validate_checkbox() {
@@ -1399,19 +1961,30 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 	public function process_payment( $order_id ) {
 		$order = wc_get_order( $order_id );
 
+		/**
+		 * Filter to detect whether the current request updates the payment method of
+		 * an existing object (e.g. a subscription) instead of paying for an order.
+		 *
+		 * @param bool $is_change Whether the current request is a payment method change.
+		 * @param WC_Order $order The order object.
+		 *
+		 * @since 4.2.2
+		 */
+		if ( apply_filters( 'woocommerce_gzd_direct_debit_is_payment_method_change', false, $order ) ) {
+			$this->update_order( $order, true );
+			$this->send_mail( $order->get_id() );
+
+			return array(
+				'result'   => 'success',
+				'redirect' => wc_get_page_permalink( 'myaccount' ),
+			);
+		}
+
 		if ( apply_filters( 'woocommerce_gzd_direct_debit_store_fields_on_processing', false, $order ) ) {
 			$this->update_order( $order, true );
 		}
 
-		/**
-		 * Filter that allows default direct debit gateway order status.
-		 *
-		 * @param string $status The default order status.
-		 *
-		 * @since 1.8.5
-		 *
-		 */
-		$order->update_status( apply_filters( 'woocommerce_gzd_direct_debit_default_status', 'on-hold' ), __( 'Awaiting Direct Debit Payment', 'woocommerce-germanized' ) );
+		$this->update_order_status( $order );
 
 		/**
 		 * Manually trigger the mandate mail for custom order pay actions in case another confirmation is not being sent.

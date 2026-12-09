@@ -75,6 +75,12 @@ if ( ! class_exists( 'WC_GZD_Email_Customer_SEPA_Direct_Debit_Mandate' ) ) :
 		 * @return void
 		 */
 		public function trigger( $order ) {
+			$gateways = WC()->payment_gateways()->payment_gateways();
+
+			if ( ! isset( $gateways['direct-debit'] ) ) {
+				return;
+			}
+
 			$this->helper->setup_locale();
 
 			if ( ! is_object( $order ) ) {
@@ -83,7 +89,6 @@ if ( ! class_exists( 'WC_GZD_Email_Customer_SEPA_Direct_Debit_Mandate' ) ) :
 
 			if ( $order ) {
 				$this->object    = $order;
-				$gateways        = WC()->payment_gateways()->payment_gateways();
 				$this->gateway   = $gateways['direct-debit'];
 				$this->recipient = $this->object->get_billing_email();
 
