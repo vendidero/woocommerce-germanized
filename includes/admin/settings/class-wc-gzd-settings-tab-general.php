@@ -60,6 +60,12 @@ class WC_GZD_Settings_Tab_General extends WC_GZD_Settings_Tab {
 			$sections = $sections + array(
 				'withdrawal_button' => __( 'Withdrawal Button', 'woocommerce-germanized' ),
 			);
+
+			if ( $this->supports_cancellation_button() ) {
+				$sections = $sections + array(
+					'cancellation_button' => __( 'Cancellation Button', 'woocommerce-germanized' ),
+				);
+			}
 		}
 
 		return $sections;
@@ -72,6 +78,8 @@ class WC_GZD_Settings_Tab_General extends WC_GZD_Settings_Tab {
 		if ( class_exists( '\Vendidero\OrderWithdrawalButton\Package' ) ) {
 			if ( ! empty( $section ) && 'withdrawal_button' === $section ) {
 				$label = $label . ' <a class="page-title-action" href="' . esc_url( \Vendidero\OrderWithdrawalButton\Package::get_withdrawals_url() ) . '">' . _x( 'Withdrawals', 'owb', 'woocommerce-germanized' ) . '</a>';
+			} elseif ( 'cancellation_button' === $section && $this->supports_cancellation_button() && \Vendidero\OrderWithdrawalButton\Cancellation::is_active() ) {
+				$label = $label . ' <a class="page-title-action" href="' . esc_url( \Vendidero\OrderWithdrawalButton\Cancellation::get_admin_url() ) . '">' . _x( 'Cancellations', 'owb', 'woocommerce-germanized' ) . '</a>';
 			}
 		}
 
@@ -85,6 +93,8 @@ class WC_GZD_Settings_Tab_General extends WC_GZD_Settings_Tab {
 			return sprintf( __( 'Learn more about the <a href="%s" target="_blank">sale of photovoltaic systems</a> according to §12 paragraph 3 UStG.', 'woocommerce-germanized' ), 'https://vendidero.de/photovoltaikanlagen-in-woocommerce-verkaufen-so-funktionierts' );
 		} elseif ( 'withdrawal_button' === $section ) {
 			return sprintf( __( 'Learn more about the <a href="%s" target="_blank">withdrawal button</a>.', 'woocommerce-germanized' ), 'https://vendidero.de/widerrufsbutton-rechtssicher-in-woocommerce-umsetzen' );
+		} elseif ( 'cancellation_button' === $section && $this->supports_cancellation_button() && is_callable( array( '\Vendidero\OrderWithdrawalButton\Settings', 'get_cancellation_description' ) ) ) {
+			return \Vendidero\OrderWithdrawalButton\Settings::get_cancellation_description( false );
 		}
 
 		return '';
@@ -228,6 +238,19 @@ class WC_GZD_Settings_Tab_General extends WC_GZD_Settings_Tab {
 				'id'   => 'legal_page_options',
 			),
 		);
+	}
+
+	/**
+	 * The cancellation button (§ 312k BGB) is part of the withdrawal button package since version 2.5.0.
+	 *
+	 * @return bool
+	 */
+	protected function supports_cancellation_button() {
+		return class_exists( '\Vendidero\OrderWithdrawalButton\Cancellation' ) && is_callable( array( '\Vendidero\OrderWithdrawalButton\Settings', 'get_cancellation_settings' ) );
+	}
+
+	protected function get_cancellation_button_settings() {
+		return $this->supports_cancellation_button() ? \Vendidero\OrderWithdrawalButton\Settings::get_cancellation_settings() : array();
 	}
 
 	protected function get_withdrawal_button_settings() {
@@ -664,6 +687,8 @@ class WC_GZD_Settings_Tab_General extends WC_GZD_Settings_Tab {
 			$settings = $this->get_photovoltaic_systems_settings();
 		} elseif ( 'withdrawal_button' === $current_section ) {
 			$settings = $this->get_withdrawal_button_settings();
+		} elseif ( 'cancellation_button' === $current_section ) {
+			$settings = $this->get_cancellation_button_settings();
 		}
 
 		return $settings;

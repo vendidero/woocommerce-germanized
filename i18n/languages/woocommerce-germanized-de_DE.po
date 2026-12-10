@@ -24355,6 +24355,9 @@ msgstr "Gibt rechtliche Hinweise im Warenkorb-Dropdown Block aus."
 #~ msgstr ""
 #~ "Kein Mehrwertsteuerausweis, da Kleinunternehmer nach &#167;19 (1) UStG."
 
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:66
+msgid "Cancellation Button"
+msgstr "Kündigungsbutton"
 
 #: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:193
 msgid "Collection Date"

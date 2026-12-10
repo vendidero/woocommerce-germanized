@@ -10213,6 +10213,9 @@ msgctxt "block description"
 msgid "Outputs mini cart legal notices."
 msgstr ""
 
+#: includes/admin/settings/class-wc-gzd-settings-tab-general.php:66
+msgid "Cancellation Button"
+msgstr ""
 
 #: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:193
 msgid "Collection Date"

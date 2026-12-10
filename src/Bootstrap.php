@@ -45,6 +45,7 @@ class Bootstrap {
 	protected function init() {
 		add_filter( 'woocommerce_shiptastic_is_integration', '__return_true' );
 		add_filter( 'eu_owb_woocommerce_is_integration', '__return_true' );
+		add_filter( 'eu_owb_woocommerce_cancellation_settings_integrated', '__return_true' );
 
 		if ( ! did_action( 'woocommerce_shiptastic_init' ) ) {
 			add_action( 'woocommerce_shiptastic_init', array( Shiptastic::class, 'init' ), 0 );
