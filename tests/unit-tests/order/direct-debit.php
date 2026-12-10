@@ -630,6 +630,24 @@ class WC_GZD_Tests_Order_Direct_Debit extends WC_GZD_Unit_Test_Case {
 		$gateway = new WC_GZD_Gateway_Direct_Debit();
 
 		$this->assertTrue( $gateway->is_bic_required( 'DE89370400440532013000' ) );
+		$this->assertSame( array(), $gateway->get_bic_optional_countries() );
+	}
+
+	public function test_bic_required_filter() {
+		add_filter( 'woocommerce_gzd_direct_debit_bic_optional_countries', '__return_empty_array' );
+
+		$this->assertTrue( $this->gateway->is_bic_required( 'DE89370400440532013000' ) );
+
+		remove_filter( 'woocommerce_gzd_direct_debit_bic_optional_countries', '__return_empty_array' );
+	}
+
+	public function test_bic_optional_countries() {
+		$countries = $this->gateway->get_bic_optional_countries();
+
+		$this->assertContains( 'DE', $countries );
+		$this->assertContains( 'NO', $countries );
+		$this->assertNotContains( 'CH', $countries );
+		$this->assertNotContains( 'GB', $countries );
 	}
 
 	public function test_mandate_text_without_bic() {

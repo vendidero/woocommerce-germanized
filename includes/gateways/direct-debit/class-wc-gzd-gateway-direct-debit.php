@@ -1376,8 +1376,15 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 	protected function update_order( $order, $save = false ) {
 		$holder  = ( isset( $_POST['direct_debit_account_holder'] ) ? wc_clean( wp_unslash( $_POST['direct_debit_account_holder'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$iban    = ( isset( $_POST['direct_debit_account_iban'] ) ? $this->maybe_encrypt( $this->sanitize_iban( wp_unslash( $_POST['direct_debit_account_iban'] ) ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$bic     = ( isset( $_POST['direct_debit_account_bic'] ) ? $this->maybe_encrypt( $this->sanitize_bic( wp_unslash( $_POST['direct_debit_account_bic'] ) ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$bic     = ( isset( $_POST['direct_debit_account_bic'] ) ? $this->sanitize_bic( wp_unslash( $_POST['direct_debit_account_bic'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$user_id = $order->get_customer_id();
+
+		// The BIC field is hidden for bank accounts not requiring a BIC (e.g. within the EEA) - ignore (outdated) values.
+		if ( ! $this->is_bic_required( $this->maybe_decrypt( $iban ) ) ) {
+			$bic = '';
+		}
+
+		$bic = $this->maybe_encrypt( $bic );
 
 		// Always save account details to order
 		$order->update_meta_data( '_direct_debit_holder', $holder );
@@ -1804,19 +1811,24 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 
 		$account_data = $this->get_user_account_data();
 		$id           = $this->id;
+		// The BIC field is only shown for bank accounts requiring a BIC, e.g. outside the EEA.
+		$bic_is_hidden = ! empty( $account_data['iban'] ) ? ! $this->is_bic_required( $account_data['iban'] ) : ! empty( $this->get_bic_optional_countries() );
+
+		// Mimic the WooCommerce (woocommerce_form_field()) markup to mark fields as required.
+		$required_indicator = '&nbsp;<span class="required" aria-hidden="true">*</span>';
 
 		$fields = array(
-			'account-holder' => '<p class="form-row form-row-wide">
-				<label for="' . esc_attr( $id ) . '-account-holder">' . esc_html__( 'Account Holder', 'woocommerce-germanized' ) . ' <span class="required">*</span></label>
-				<input id="' . esc_attr( $id ) . '-account-holder" class="input-text wc-gzd-' . esc_attr( $id ) . '-account-holder" value="' . esc_attr( $account_data['holder'] ) . '" type="text" autocomplete="off" placeholder="" name="' . esc_attr( str_replace( '-', '_', $id ) ) . '_account_holder" />
+			'account-holder' => '<p class="form-row form-row-wide validate-required">
+				<label for="' . esc_attr( $id ) . '-account-holder" class="required_field">' . esc_html__( 'Account Holder', 'woocommerce-germanized' ) . $required_indicator . '</label>
+				<input id="' . esc_attr( $id ) . '-account-holder" class="input-text wc-gzd-' . esc_attr( $id ) . '-account-holder" value="' . esc_attr( $account_data['holder'] ) . '" type="text" autocomplete="off" placeholder="" name="' . esc_attr( str_replace( '-', '_', $id ) ) . '_account_holder" aria-required="true" />
 			</p>',
-			'account-iban'   => '<p class="form-row form-row-wide">
-				<label for="' . esc_attr( $id ) . '-account-iban">' . esc_html__( 'IBAN', 'woocommerce-germanized' ) . ' <span class="required">*</span></label>
-				<input id="' . esc_attr( $id ) . '-account-iban" class="input-text wc-gzd-' . esc_attr( $id ) . '-account-iban" type="text" value="' . esc_attr( $account_data['iban'] ) . '" autocomplete="off" placeholder="" name="' . esc_attr( str_replace( '-', '_', $id ) ) . '_account_iban" />
+			'account-iban'   => '<p class="form-row form-row-wide validate-required">
+				<label for="' . esc_attr( $id ) . '-account-iban" class="required_field">' . esc_html__( 'IBAN', 'woocommerce-germanized' ) . $required_indicator . '</label>
+				<input id="' . esc_attr( $id ) . '-account-iban" class="input-text wc-gzd-' . esc_attr( $id ) . '-account-iban" type="text" value="' . esc_attr( $account_data['iban'] ) . '" autocomplete="off" placeholder="" name="' . esc_attr( str_replace( '-', '_', $id ) ) . '_account_iban" aria-required="true" />
 			</p>',
-			'account-bic'    => '<p class="form-row form-row-wide">
-				<label for="' . esc_attr( $id ) . '-account-bic">' . esc_html__( 'BIC/SWIFT', 'woocommerce-germanized' ) . ' <span class="optional">(' . esc_html__( 'optional within the EEA', 'woocommerce-germanized' ) . ')</span></label>
-				<input id="' . esc_attr( $id ) . '-account-bic" class="input-text wc-gzd-' . esc_attr( $id ) . '-account-bic" type="text" value="' . esc_attr( $account_data['bic'] ) . '" autocomplete="off" placeholder="" name="' . esc_attr( str_replace( '-', '_', $id ) ) . '_account_bic" />
+			'account-bic'    => '<p class="form-row form-row-wide validate-required" id="' . esc_attr( $id ) . '-account-bic-field"' . ( $bic_is_hidden ? ' style="display: none;"' : '' ) . '>
+				<label for="' . esc_attr( $id ) . '-account-bic" class="required_field">' . esc_html__( 'BIC/SWIFT', 'woocommerce-germanized' ) . $required_indicator . '</label>
+				<input id="' . esc_attr( $id ) . '-account-bic" class="input-text wc-gzd-' . esc_attr( $id ) . '-account-bic" type="text" value="' . esc_attr( $account_data['bic'] ) . '" autocomplete="off" placeholder="" name="' . esc_attr( str_replace( '-', '_', $id ) ) . '_account_bic" aria-required="true" />
 			</p>',
 		);
 
@@ -1859,6 +1871,43 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 	}
 
 	/**
+	 * Returns the IBAN country codes for which the BIC is optional, i.e. the countries of the
+	 * European Economic Area (EU incl. territories with an IBAN country code of their own, Iceland,
+	 * Liechtenstein and Norway). Returns an empty list for the legacy pain.008.002.02 format which
+	 * does not support omitting the BIC.
+	 *
+	 * @return string[]
+	 */
+	public function get_bic_optional_countries() {
+		$countries = array();
+
+		if ( 'pain.008.002.02' !== $this->pain_format ) {
+			// Load the procedural php-iban functions.
+			new \PHP_IBAN\IBAN();
+
+			if ( function_exists( 'iban_countries' ) && function_exists( 'iban_country_get_membership' ) ) {
+				foreach ( iban_countries() as $country ) {
+					$membership = iban_country_get_membership( $country );
+
+					if ( 'eu_member' === $membership || ( 'efta_member' === $membership && 'CH' !== $country ) ) {
+						$countries[] = $country;
+					}
+				}
+			}
+		}
+
+		/**
+		 * Filter to adjust the IBAN country codes for which the BIC is optional.
+		 *
+		 * @param string[] $countries The IBAN country codes.
+		 * @param WC_GZD_Gateway_Direct_Debit $gateway The gateway instance.
+		 *
+		 * @since 4.2.2
+		 */
+		return array_values( array_unique( (array) apply_filters( 'woocommerce_gzd_direct_debit_bic_optional_countries', $countries, $this ) ) );
+	}
+
+	/**
 	 * Whether the BIC is required for a certain IBAN. Within the European Economic Area (EEA)
 	 * the IBAN is sufficient for SEPA direct debits. For SEPA countries outside the EEA (e.g. Switzerland
 	 * or the United Kingdom) and for the legacy pain.008.002.02 format, which does not support
@@ -1871,16 +1920,7 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 	public function is_bic_required( $iban ) {
 		$iban        = $this->sanitize_iban( $iban );
 		$country     = strtoupper( substr( $iban, 0, 2 ) );
-		$is_required = true;
-
-		if ( 'pain.008.002.02' !== $this->pain_format && 2 === strlen( $country ) ) {
-			// Load the procedural php-iban functions.
-			new \PHP_IBAN\IBAN( $iban );
-
-			$membership  = function_exists( 'iban_country_get_membership' ) ? iban_country_get_membership( $country ) : '';
-			$is_eea      = 'eu_member' === $membership || ( 'efta_member' === $membership && 'CH' !== $country );
-			$is_required = ! $is_eea;
-		}
+		$is_required = ! in_array( $country, $this->get_bic_optional_countries(), true );
 
 		/**
 		 * Filter to adjust whether the BIC is required for a certain IBAN.
@@ -1931,9 +1971,13 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			wc_add_notice( __( 'Your IBAN\'s country code doesn’t match with your billing country.', 'woocommerce-germanized' ), 'error' );
 		}
 
-		// Validate BIC
-		if ( empty( $bic ) ) {
-			if ( $this->is_bic_required( $iban ) ) {
+		// Validate BIC - the BIC field is hidden (and ignored) for bank accounts not requiring a BIC, e.g. within the EEA.
+		if ( ! $this->is_bic_required( $iban ) ) {
+			$bic = '';
+		} elseif ( empty( $bic ) ) {
+			if ( empty( $this->get_bic_optional_countries() ) ) {
+				wc_add_notice( __( 'Please insert your SEPA account data.', 'woocommerce-germanized' ), 'error' );
+			} else {
 				wc_add_notice( __( 'Please insert your BIC. The BIC is required for bank accounts outside the European Economic Area.', 'woocommerce-germanized' ), 'error' );
 			}
 		} elseif ( ! preg_match( '/^([a-zA-Z]){4}([a-zA-Z]){2}([0-9a-zA-Z]){2}([0-9a-zA-Z]{3})?$/', $bic ) ) {
@@ -1986,10 +2030,11 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			'wc-gzd-direct-debit',
 			'direct_debit_params',
 			array(
-				'iban'           => __( 'IBAN', 'woocommerce-germanized' ),
-				'swift'          => __( 'BIC/SWIFT', 'woocommerce-germanized' ),
-				'is_invalid'     => __( 'is invalid', 'woocommerce-germanized' ),
-				'mandate_fields' => $this->get_mandate_text_checkout_fields(),
+				'iban'                   => __( 'IBAN', 'woocommerce-germanized' ),
+				'swift'                  => __( 'BIC/SWIFT', 'woocommerce-germanized' ),
+				'is_invalid'             => __( 'is invalid', 'woocommerce-germanized' ),
+				'mandate_fields'         => $this->get_mandate_text_checkout_fields(),
+				'bic_optional_countries' => $this->get_bic_optional_countries(),
 			)
 		);
 		wp_enqueue_script( 'wc-gzd-direct-debit' );

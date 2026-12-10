@@ -6,15 +6,31 @@ jQuery( function( $ ) {
         init: function() {
             this.params = direct_debit_params;
 
-            this.$checkoutForm.on( 'blur input change', '#direct-debit-form input#direct-debit-account-holder', this.onValidateHolder );
-            this.$checkoutForm.on( 'blur input change', '#direct-debit-form input#direct-debit-account-iban', this.onValidateIBAN );
-            this.$checkoutForm.on( 'blur input change', '#direct-debit-form input#direct-debit-account-bic', this.onValidateSWIFT );
+            /**
+             * WooCommerce validates fields marked as required (validate-required) on input, change and focusout too
+             * and marks non-empty fields as validated. Defer the direct debit validation to make sure it runs afterwards.
+             */
+            this.$checkoutForm.on( 'blur input change focusout validate', '#direct-debit-form input#direct-debit-account-holder', this.defer( this.onValidateHolder ) );
+            this.$checkoutForm.on( 'blur input change focusout validate', '#direct-debit-form input#direct-debit-account-iban', this.defer( this.onValidateIBAN ) );
+            this.$checkoutForm.on( 'blur input change focusout validate', '#direct-debit-form input#direct-debit-account-bic', this.defer( this.onValidateSWIFT ) );
+            this.$checkoutForm.on( 'input change', '#direct-debit-form input#direct-debit-account-iban', this.onUpdateBICRequired );
+            $( document.body ).on( 'updated_checkout', this.onUpdateBICRequired );
             this.$checkoutForm.on( 'blur input change', 'input, select', this.maybeShowCheckbox );
 
             $( document.body ).on( 'updated_checkout', this.maybeShowCheckbox );
             $( document ).on( 'click', 'a#show-direct-debit-trigger', this.onPrettyPhotoOpen );
 
             this.initPrettyPhoto();
+        },
+
+        defer: function( callback ) {
+            return function() {
+                var el = this;
+
+                window.setTimeout( function() {
+                    callback.call( el );
+                }, 0 );
+            };
         },
 
         onValidateIBAN: function() {
@@ -30,13 +46,58 @@ jQuery( function( $ ) {
             }
         },
 
+        /**
+         * The BIC is optional within the EEA only. Mark the field as required in case
+         * the IBAN's country is not part of the EEA.
+         */
+        isBICRequired: function() {
+            var self    = wc_gzd_direct_debit,
+                iban    = ( $( 'input#direct-debit-account-iban' ).val() || '' ).toUpperCase().replace( /[^A-Z0-9]/g, '' ),
+                country = iban.substring( 0, 2 ),
+                optionalCountries = self.params.bic_optional_countries || [];
+
+            if ( optionalCountries.length <= 0 ) {
+                return true;
+            }
+
+            if ( country.length < 2 ) {
+                return false;
+            }
+
+            return $.inArray( country, optionalCountries ) === -1;
+        },
+
+        /**
+         * The BIC field is only shown (and required) for bank accounts requiring a BIC, e.g. outside the EEA.
+         */
+        onUpdateBICRequired: function() {
+            var self       = wc_gzd_direct_debit,
+                $input     = $( 'input#direct-debit-account-bic' ),
+                $field     = $input.closest( 'p.form-row' ),
+                isRequired = self.isBICRequired();
+
+            if ( $field.length <= 0 ) {
+                return;
+            }
+
+            if ( isRequired ) {
+                $field.show();
+            } else {
+                $field.hide().removeClass( 'woocommerce-invalid woocommerce-invalid-required-field woocommerce-validated' );
+                $input.val( '' );
+            }
+        },
+
         onValidateSWIFT: function() {
             var self     = wc_gzd_direct_debit,
                 $wrapper = $( this ).parents( 'p.form-row' );
 
-            // The BIC is optional within the EEA - the requirement is validated server-side based on the IBAN.
             if ( ! $( this ).val() ) {
                 $wrapper.removeClass( 'woocommerce-validated woocommerce-invalid woocommerce-invalid-required-field' );
+
+                if ( self.isBICRequired() ) {
+                    $wrapper.addClass( 'woocommerce-invalid woocommerce-invalid-required-field' );
+                }
             } else if ( ! self.isValidSWIFT( $( this ).val() ) ) {
                 $wrapper.removeClass( 'woocommerce-validated' );
                 $wrapper.addClass( 'woocommerce-invalid woocommerce-invalid-required-field' );
@@ -83,7 +144,8 @@ jQuery( function( $ ) {
 
                 if ( $( '#payment_method_direct-debit' ).is( ':checked' ) &&
                     $( 'input#direct-debit-account-holder' ).val() &&
-                    $( 'input#direct-debit-account-iban' ).val()
+                    $( 'input#direct-debit-account-iban' ).val() &&
+                    ( $( 'input#direct-debit-account-bic' ).val() || ! self.isBICRequired() )
                 ) {
                     $( '.direct-debit-checkbox' ).show();
                     self.initPrettyPhoto();

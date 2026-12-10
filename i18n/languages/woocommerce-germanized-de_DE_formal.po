@@ -24292,14 +24292,6 @@ msgstr "Einzugsdatum"
 msgid "Optionally choose an individual collection date. By default, the order date plus the debit days configured within the gateway settings is used."
 msgstr "Legen Sie optional ein individuelles Einzugsdatum fest. Standardmäßig wird das Bestelldatum zzgl. der in den Einstellungen der Zahlungsart hinterlegten Fälligkeitstage verwendet."
 
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1818
-msgid "optional within the EEA"
-msgstr "optional innerhalb des EWR"
-
-#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1937
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1981
 msgid "Please insert your BIC. The BIC is required for bank accounts outside the European Economic Area."
 msgstr "Bitte geben Sie Ihren BIC ein. Der BIC wird für Bankkonten außerhalb des Europäischen Wirtschaftsraums (EWR) benötigt."
-
-#: build/wc-gzd-payment-method-direct-debit.js:1
-msgid "BIC/SWIFT (optional within the EEA)"
-msgstr "BIC/SWIFT (optional innerhalb des EWR)"

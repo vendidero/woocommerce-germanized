@@ -140,10 +140,13 @@ final class DirectDebit extends AbstractPaymentMethodType {
 	 * @return array
 	 */
 	public function get_payment_method_data() {
+		$gateways = WC()->payment_gateways() ? WC()->payment_gateways()->payment_gateways() : array();
+
 		return array(
-			'title'       => $this->get_setting( 'title' ),
-			'description' => $this->get_setting( 'description' ),
-			'supports'    => $this->get_supported_features(),
+			'title'                  => $this->get_setting( 'title' ),
+			'description'            => $this->get_setting( 'description' ),
+			'supports'               => $this->get_supported_features(),
+			'bic_optional_countries' => isset( $gateways['direct-debit'] ) && is_callable( array( $gateways['direct-debit'], 'get_bic_optional_countries' ) ) ? $gateways['direct-debit']->get_bic_optional_countries() : array(),
 		);
 	}
 }

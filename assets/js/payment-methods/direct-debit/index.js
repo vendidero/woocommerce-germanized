@@ -16,6 +16,26 @@ import { CHECKOUT_STORE_KEY, PAYMENT_STORE_KEY } from '@woocommerce/block-data';
 const settings = getPaymentMethodData( 'direct-debit', {} );
 const defaultLabel = __( 'Direct debit', 'woocommerce-germanized' );
 const label = decodeEntities( settings?.title || '' ) || defaultLabel;
+const bicOptionalCountries = settings?.bic_optional_countries || [];
+
+/**
+ * The BIC is optional within the EEA only.
+ *
+ * @param {string} iban The IBAN.
+ */
+const isBicRequired = ( iban ) => {
+    const country = ( iban || '' ).toUpperCase().replace( /[^A-Z0-9]/g, '' ).substring( 0, 2 );
+
+    if ( bicOptionalCountries.length <= 0 ) {
+        return true;
+    }
+
+    if ( country.length < 2 ) {
+        return false;
+    }
+
+    return ! bicOptionalCountries.includes( country );
+};
 
 /**
  * Content component
@@ -64,6 +84,16 @@ const DirectDebitForm = ( {
         __internalSetPaymentMethodData
     } = useDispatch( PAYMENT_STORE_KEY );
 
+    // Remove (outdated) BIC values in case the BIC field is hidden, e.g. for bank accounts within the EEA.
+    useEffect( () => {
+        if ( ! isBicRequired( values?.direct_debit_account_iban ) && values?.direct_debit_account_bic ) {
+            __internalSetPaymentMethodData( {
+                ...values,
+                direct_debit_account_bic: '',
+            } );
+        }
+    }, [ values?.direct_debit_account_iban ] );
+
     const fields = [
         {
             key: 'direct_debit_account_holder',
@@ -86,9 +116,10 @@ const DirectDebitForm = ( {
         {
             key: 'direct_debit_account_bic',
             label: __( 'BIC/SWIFT', 'woocommerce-germanized' ),
-            optionalLabel: __( 'BIC/SWIFT (optional within the EEA)', 'woocommerce-germanized' ),
             type: 'text',
-            required: false,
+            required: true,
+            // The BIC field is only shown for bank accounts requiring a BIC, e.g. outside the EEA.
+            hidden: ! isBicRequired( values?.direct_debit_account_iban ),
             errorMessage: '',
             autocomplete: '',
             autocapitalize: '',
@@ -99,7 +130,7 @@ const DirectDebitForm = ( {
 
     return (
         <div className="wc-gzd-direct-debit-fields">
-            { fields.map( ( field ) => {
+            { fields.filter( ( field ) => ! field.hidden ).map( ( field ) => {
                 const fieldProps = {
                     id: `${ field.key }`,
                     errorId: `${ field.key }`,
@@ -142,11 +173,6 @@ const DirectDebitForm = ( {
                         } }
                         customValidation={ ( inputObject ) => {
                             if ( 'direct_debit_account_bic' === field.key ) {
-                                // The BIC is optional within the EEA - the requirement is validated server-side based on the IBAN.
-                                if ( ! inputObject.value ) {
-                                    return true;
-                                }
-
                                 const regSWIFT = /^([a-zA-Z]){4}([a-zA-Z]){2}([0-9a-zA-Z]){2}([0-9a-zA-Z]{3})?$/;
 
                                 if ( ! regSWIFT.test( inputObject.value ) ) {
