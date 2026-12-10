@@ -24354,3 +24354,24 @@ msgstr "Gibt rechtliche Hinweise im Warenkorb-Dropdown Block aus."
 #~ "&#167;19 (1) UStG."
 #~ msgstr ""
 #~ "Kein Mehrwertsteuerausweis, da Kleinunternehmer nach &#167;19 (1) UStG."
+
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:193
+msgid "Collection Date"
+msgstr "Einzugsdatum"
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:197
+msgid "Optionally choose an individual collection date. By default, the order date plus the debit days configured within the gateway settings is used."
+msgstr "Lege optional ein individuelles Einzugsdatum fest. Standardmäßig wird das Bestelldatum zzgl. der in den Einstellungen der Zahlungsart hinterlegten Fälligkeitstage verwendet."
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1818
+msgid "optional within the EEA"
+msgstr "optional innerhalb des EWR"
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1937
+msgid "Please insert your BIC. The BIC is required for bank accounts outside the European Economic Area."
+msgstr "Bitte gib deinen BIC ein. Der BIC wird für Bankkonten außerhalb des Europäischen Wirtschaftsraums (EWR) benötigt."
+
+#: build/wc-gzd-payment-method-direct-debit.js:1
+msgid "BIC/SWIFT (optional within the EEA)"
+msgstr "BIC/SWIFT (optional innerhalb des EWR)"

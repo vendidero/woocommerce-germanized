@@ -555,4 +555,97 @@ class WC_GZD_Tests_Order_Direct_Debit extends WC_GZD_Unit_Test_Case {
 		$this->assertStringNotContainsString( 'MANDAT-77', $customer_html );
 		$this->assertStringNotContainsString( 'pre-notification', $customer_html );
 	}
+
+	public function test_individual_collection_date() {
+		$future = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' +20 days' ) );
+		$order  = $this->save_admin_fields( $this->create_order(), array( '_direct_debit_collection_date' => $future ) );
+
+		$this->assertSame( $future, $order->get_meta( '_direct_debit_collection_date' ) );
+		$this->assertSame( $future, date_i18n( 'Y-m-d', $this->gateway->get_debit_date( $order ) ) );
+		$this->assertSame( $future, $this->gateway->get_collection_date( $order ) );
+
+		// Collection dates in the past are moved to the next day.
+		$order    = $this->save_admin_fields( $order, array( '_direct_debit_collection_date' => '2024-01-15' ) );
+		$tomorrow = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' +1 day' ) );
+
+		$this->assertSame( $tomorrow, $this->gateway->get_collection_date( $order ) );
+
+		// Invalid values are ignored.
+		$order = $this->save_admin_fields( $order, array( '_direct_debit_collection_date' => '15.01.2024' ) );
+		$this->assertSame( '2024-01-15', $order->get_meta( '_direct_debit_collection_date' ) );
+
+		// An empty value falls back to the order date plus debit days.
+		$order = $this->save_admin_fields( $order, array( '_direct_debit_collection_date' => '' ) );
+		$this->assertSame( '', $order->get_meta( '_direct_debit_collection_date' ) );
+		$this->assertSame( '2026-03-15', date_i18n( 'Y-m-d', $this->gateway->get_debit_date( $order ) ) );
+	}
+
+	public function test_sepa_xml_without_bic() {
+		update_option(
+			'woocommerce_direct-debit_settings',
+			array(
+				'company_account_holder'        => 'Test GmbH',
+				'company_account_iban'          => 'DE02120300000000202051',
+				'company_account_bic'           => '',
+				'company_identification_number' => 'DE98ZZZ09999999999',
+				'pain_format'                   => 'pain.008.001.08',
+			)
+		);
+
+		$gateway = new WC_GZD_Gateway_Direct_Debit();
+		$order   = $this->create_export_order( 'MANDAT-NOBIC', PaymentInformation::S_ONEOFF, current_time( 'Y-m-d' ) . ' 10:00:00', current_time( 'Y-m-d' ) );
+		$order->update_meta_data( '_direct_debit_bic', '' );
+		$order->save();
+
+		$xml = new DOMDocument();
+		$xml->loadXML( $gateway->get_sepa_xml( array( $order ) ) );
+		$path = new DOMXPath( $xml );
+		$path->registerNamespace( 's', $xml->documentElement->namespaceURI );
+
+		$this->assertSame( 0, $path->query( '//s:BICFI|//s:BIC' )->length );
+		$this->assertSame( 'NOTPROVIDED', $path->evaluate( 'string(//s:DbtrAgt/s:FinInstnId/s:Othr/s:Id)' ) );
+		$this->assertSame( 'NOTPROVIDED', $path->evaluate( 'string(//s:CdtrAgt/s:FinInstnId/s:Othr/s:Id)' ) );
+	}
+
+	public function test_bic_required_outside_eea_only() {
+		// EU and EEA (EFTA except Switzerland), incl. territories using their own IBAN country code.
+		$this->assertFalse( $this->gateway->is_bic_required( 'DE89 3704 0044 0532 0130 00' ) );
+		$this->assertFalse( $this->gateway->is_bic_required( 'AT611904300234573201' ) );
+		$this->assertFalse( $this->gateway->is_bic_required( 'NO9386011117947' ) );
+		$this->assertFalse( $this->gateway->is_bic_required( 'LI21088100002324013AA' ) );
+		$this->assertFalse( $this->gateway->is_bic_required( 'IS140159260076545510730339' ) );
+		$this->assertFalse( $this->gateway->is_bic_required( 'GP1120041010050500013M02606' ) );
+
+		// SEPA countries outside the EEA.
+		$this->assertTrue( $this->gateway->is_bic_required( 'CH9300762011623852957' ) );
+		$this->assertTrue( $this->gateway->is_bic_required( 'GB29NWBK60161331926819' ) );
+		$this->assertTrue( $this->gateway->is_bic_required( 'MC5811222000010123456789030' ) );
+		$this->assertTrue( $this->gateway->is_bic_required( 'SM86U0322509800000000270100' ) );
+		$this->assertTrue( $this->gateway->is_bic_required( '' ) );
+	}
+
+	public function test_bic_required_for_legacy_pain_format() {
+		update_option( 'woocommerce_direct-debit_settings', array( 'pain_format' => 'pain.008.002.02' ) );
+
+		$gateway = new WC_GZD_Gateway_Direct_Debit();
+
+		$this->assertTrue( $gateway->is_bic_required( 'DE89370400440532013000' ) );
+	}
+
+	public function test_mandate_text_without_bic() {
+		$text = $this->gateway->generate_mandate_text(
+			array(
+				'account_holder' => 'Max Mustermann',
+				'account_iban'   => 'DE89370400440532013000',
+				'account_swift'  => '',
+			)
+		);
+
+		$this->assertStringNotContainsString( 'BIC', $text );
+		$this->assertStringContainsString( 'IBAN: DE89370400440532013000', $text );
+		$this->assertStringContainsString( 'Max Mustermann', $text );
+
+		$text = $this->gateway->generate_mandate_text( array( 'account_swift' => 'COBADEFFXXX' ) );
+		$this->assertStringContainsString( 'BIC: COBADEFFXXX', $text );
+	}
 }

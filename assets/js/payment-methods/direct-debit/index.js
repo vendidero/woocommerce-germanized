@@ -86,8 +86,9 @@ const DirectDebitForm = ( {
         {
             key: 'direct_debit_account_bic',
             label: __( 'BIC/SWIFT', 'woocommerce-germanized' ),
+            optionalLabel: __( 'BIC/SWIFT (optional within the EEA)', 'woocommerce-germanized' ),
             type: 'text',
-            required: true,
+            required: false,
             errorMessage: '',
             autocomplete: '',
             autocapitalize: '',
@@ -141,6 +142,11 @@ const DirectDebitForm = ( {
                         } }
                         customValidation={ ( inputObject ) => {
                             if ( 'direct_debit_account_bic' === field.key ) {
+                                // The BIC is optional within the EEA - the requirement is validated server-side based on the IBAN.
+                                if ( ! inputObject.value ) {
+                                    return true;
+                                }
+
                                 const regSWIFT = /^([a-zA-Z]){4}([a-zA-Z]){2}([0-9a-zA-Z]){2}([0-9a-zA-Z]{3})?$/;
 
                                 if ( ! regSWIFT.test( inputObject.value ) ) {

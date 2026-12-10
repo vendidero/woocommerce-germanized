@@ -34,7 +34,10 @@ jQuery( function( $ ) {
             var self     = wc_gzd_direct_debit,
                 $wrapper = $( this ).parents( 'p.form-row' );
 
-            if ( ! self.isValidSWIFT( $( this ).val() ) ) {
+            // The BIC is optional within the EEA - the requirement is validated server-side based on the IBAN.
+            if ( ! $( this ).val() ) {
+                $wrapper.removeClass( 'woocommerce-validated woocommerce-invalid woocommerce-invalid-required-field' );
+            } else if ( ! self.isValidSWIFT( $( this ).val() ) ) {
                 $wrapper.removeClass( 'woocommerce-validated' );
                 $wrapper.addClass( 'woocommerce-invalid woocommerce-invalid-required-field' );
             } else {
@@ -80,8 +83,7 @@ jQuery( function( $ ) {
 
                 if ( $( '#payment_method_direct-debit' ).is( ':checked' ) &&
                     $( 'input#direct-debit-account-holder' ).val() &&
-                    $( 'input#direct-debit-account-iban' ).val() &&
-                    $( 'input#direct-debit-account-bic' ).val()
+                    $( 'input#direct-debit-account-iban' ).val()
                 ) {
                     $( '.direct-debit-checkbox' ).show();
                     self.initPrettyPhoto();

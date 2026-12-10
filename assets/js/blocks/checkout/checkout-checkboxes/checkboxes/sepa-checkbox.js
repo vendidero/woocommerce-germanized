@@ -35,7 +35,7 @@ const SepaCheckbox = ( props ) => {
 
         setModalParams( fields );
 
-        if ( currentPaymentMethod === 'direct-debit' && fields['account_holder'] && fields['account_iban'] && fields['account_swift'] ) {
+        if ( currentPaymentMethod === 'direct-debit' && fields['account_holder'] && fields['account_iban'] ) {
             onChangeCheckbox( { ...checkbox, hidden: false } );
         } else {
             onChangeCheckbox( { ...checkbox, hidden: true } );

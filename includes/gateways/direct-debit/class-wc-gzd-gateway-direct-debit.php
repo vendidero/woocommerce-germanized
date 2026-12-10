@@ -148,45 +148,54 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		}
 
 		$this->admin_fields = array(
-			'direct_debit_holder'       => array(
+			'direct_debit_holder'          => array(
 				'label'   => __( 'Account Holder', 'woocommerce-germanized' ),
 				'id'      => '_direct_debit_holder',
 				'class'   => '',
 				'type'    => 'text',
 				'encrypt' => false,
 			),
-			'direct_debit_iban'         => array(
+			'direct_debit_iban'            => array(
 				'label'   => __( 'IBAN', 'woocommerce-germanized' ),
 				'id'      => '_direct_debit_iban',
 				'type'    => 'text',
 				'encrypt' => true,
 				'toupper' => true,
 			),
-			'direct_debit_bic'          => array(
+			'direct_debit_bic'             => array(
 				'label'   => __( 'BIC/SWIFT', 'woocommerce-germanized' ),
 				'id'      => '_direct_debit_bic',
 				'type'    => 'text',
 				'encrypt' => true,
 				'toupper' => true,
 			),
-			'direct_debit_mandate_id'   => array(
+			'direct_debit_mandate_id'      => array(
 				'label'   => __( 'Mandate Reference ID', 'woocommerce-germanized' ),
 				'id'      => '_direct_debit_mandate_id',
 				'type'    => 'text',
 				'encrypt' => false,
 			),
-			'direct_debit_mandate_type' => array(
+			'direct_debit_mandate_type'    => array(
 				'label'   => __( 'Mandate Type', 'woocommerce-germanized' ),
 				'id'      => '_direct_debit_mandate_type',
 				'type'    => 'select',
 				'options' => $this->get_mandate_types(),
 				'encrypt' => false,
 			),
-			'direct_debit_mandate_date' => array(
+			'direct_debit_mandate_date'    => array(
 				'label'       => __( 'Mandate Date', 'woocommerce-germanized' ),
 				'id'          => '_direct_debit_mandate_date',
 				'type'        => 'date',
 				'placeholder' => 'YYYY-MM-DD',
+				'encrypt'     => false,
+			),
+			'direct_debit_collection_date' => array(
+				'label'       => __( 'Collection Date', 'woocommerce-germanized' ),
+				'id'          => '_direct_debit_collection_date',
+				'type'        => 'date',
+				'placeholder' => 'YYYY-MM-DD',
+				'description' => __( 'Optionally choose an individual collection date. By default, the order date plus the debit days configured within the gateway settings is used.', 'woocommerce-germanized' ),
+				'desc_tip'    => true,
 				'encrypt'     => false,
 			),
 		);
@@ -465,6 +474,15 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 
 					// Use midday (local time) to prevent the date from shifting while converting between timezones.
 					$data = wc_string_to_datetime( $data . ' 12:00:00' )->getTimestamp();
+				} elseif ( 'direct_debit_collection_date' === $key ) {
+					if ( empty( $data ) ) {
+						$order->delete_meta_data( $field['id'] );
+						continue;
+					}
+
+					if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $data ) || ! strtotime( $data ) ) {
+						continue;
+					}
 				}
 
 				if ( ! empty( $data ) && $field['encrypt'] ) {
@@ -830,24 +848,31 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 				 * @since 1.8.5
 				 *
 				 */
-				$payment_info = $direct_debit->addPaymentInfo(
-					$payment_id,
-					apply_filters(
-						'woocommerce_gzd_direct_debit_sepa_xml_exporter_payment_args',
-						array(
-							'id'                  => $payment_id,
-							'creditorName'        => $this->company_account_holder,
-							'creditorAccountIBAN' => $this->sanitize_iban( $this->company_account_iban ),
-							'creditorAgentBIC'    => $this->sanitize_bic( $this->company_account_bic ),
-							'seqType'             => $mandate_type,
-							'creditorId'          => $this->clean_whitespaces( $this->company_identification_number ),
-							'dueDate'             => $collection_date,
-						),
-						$this,
-						$mandate_type,
-						$collection_date
-					)
+				$payment_args = apply_filters(
+					'woocommerce_gzd_direct_debit_sepa_xml_exporter_payment_args',
+					array(
+						'id'                  => $payment_id,
+						'creditorName'        => $this->company_account_holder,
+						'creditorAccountIBAN' => $this->sanitize_iban( $this->company_account_iban ),
+						'creditorAgentBIC'    => $this->sanitize_bic( $this->company_account_bic ),
+						'seqType'             => $mandate_type,
+						'creditorId'          => $this->clean_whitespaces( $this->company_identification_number ),
+						'dueDate'             => $collection_date,
+					),
+					$this,
+					$mandate_type,
+					$collection_date
 				);
+
+				/**
+				 * The BIC is optional within SEPA. Omit an empty BIC so that the exporter uses
+				 * <Othr><Id>NOTPROVIDED</Id></Othr> instead of an (invalid) empty BIC element.
+				 */
+				if ( empty( $payment_args['creditorAgentBIC'] ) ) {
+					unset( $payment_args['creditorAgentBIC'] );
+				}
+
+				$payment_info = $direct_debit->addPaymentInfo( $payment_id, $payment_args );
 
 				$batch_booking = apply_filters( 'woocommerce_gzd_direct_debit_sepa_xml_exporter_batch_booking', null, $this );
 
@@ -877,39 +902,43 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			 * @since 1.8.5
 			 *
 			 */
-			$direct_debit->addTransfer(
-				$payment_id,
-				apply_filters(
-					'woocommerce_gzd_direct_debit_sepa_xml_exporter_transfer_args',
-					array(
-						'amount'                => $amount_in_cents,
-						'debtorIban'            => $this->sanitize_iban( $this->maybe_decrypt( $order->get_meta( '_direct_debit_iban' ) ) ),
-						'debtorBic'             => $this->sanitize_bic( $this->maybe_decrypt( $order->get_meta( '_direct_debit_bic' ) ) ),
-						'debtorName'            => $order->get_meta( '_direct_debit_holder' ),
-						'debtorCountry'         => $order->get_billing_country(),
-						'debtorAdrLine'         => array_filter( array( trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() ), trim( $order->get_billing_postcode() . ' ' . $order->get_billing_city() ) ) ),
-						'postCode'              => $order->get_billing_postcode(),
-						'townName'              => $order->get_billing_city(),
-						'streetName'            => $order_street_parts['street'],
-						'buildingNumber'        => $order_street_parts['number'],
-						'floorNumber'           => '',
-						'debtorMandate'         => $this->get_mandate_id( $order ),
-						'debtorMandateSignDate' => date_i18n( 'Y-m-d', $this->get_mandate_sign_date( $order ) ),
-						/**
-						 * Filter that allows adjusting the purpose of a SEPA direct debit.
-						 *
-						 * @param string $purpose The SEPA purpose.
-						 * @param WC_Order $order The order object.
-						 *
-						 * @since 1.8.5
-						 *
-						 */
-						'remittanceInformation' => apply_filters( 'woocommerce_germanized_direct_debit_purpose', sprintf( __( 'Order %s', 'woocommerce-germanized' ), $order->get_order_number() ), $order ),
-					),
-					$this,
-					$order
-				)
+			$transfer_args = apply_filters(
+				'woocommerce_gzd_direct_debit_sepa_xml_exporter_transfer_args',
+				array(
+					'amount'                => $amount_in_cents,
+					'debtorIban'            => $this->sanitize_iban( $this->maybe_decrypt( $order->get_meta( '_direct_debit_iban' ) ) ),
+					'debtorBic'             => $this->sanitize_bic( $this->maybe_decrypt( $order->get_meta( '_direct_debit_bic' ) ) ),
+					'debtorName'            => $order->get_meta( '_direct_debit_holder' ),
+					'debtorCountry'         => $order->get_billing_country(),
+					'debtorAdrLine'         => array_filter( array( trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() ), trim( $order->get_billing_postcode() . ' ' . $order->get_billing_city() ) ) ),
+					'postCode'              => $order->get_billing_postcode(),
+					'townName'              => $order->get_billing_city(),
+					'streetName'            => $order_street_parts['street'],
+					'buildingNumber'        => $order_street_parts['number'],
+					'floorNumber'           => '',
+					'debtorMandate'         => $this->get_mandate_id( $order ),
+					'debtorMandateSignDate' => date_i18n( 'Y-m-d', $this->get_mandate_sign_date( $order ) ),
+					/**
+					 * Filter that allows adjusting the purpose of a SEPA direct debit.
+					 *
+					 * @param string $purpose The SEPA purpose.
+					 * @param WC_Order $order The order object.
+					 *
+					 * @since 1.8.5
+					 *
+					 */
+					'remittanceInformation' => apply_filters( 'woocommerce_germanized_direct_debit_purpose', sprintf( __( 'Order %s', 'woocommerce-germanized' ), $order->get_order_number() ), $order ),
+				),
+				$this,
+				$order
 			);
+
+			// Omit an empty debtor BIC (optional within SEPA) to output NOTPROVIDED instead of an empty BIC element.
+			if ( empty( $transfer_args['debtorBic'] ) ) {
+				unset( $transfer_args['debtorBic'] );
+			}
+
+			$direct_debit->addTransfer( $payment_id, $transfer_args );
 		}
 
 		/**
@@ -980,6 +1009,12 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 	 * @return false|int
 	 */
 	public function get_debit_date( $order ) {
+		$collection_date = $order->get_meta( '_direct_debit_collection_date' );
+
+		if ( ! empty( $collection_date ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $collection_date ) && ( $timestamp = strtotime( $collection_date ) ) ) {
+			return $timestamp;
+		}
+
 		$order_date_formatted = $order->get_date_created()->format( 'Y-m-d' );
 
 		return strtotime( '+' . $this->debit_days . ' days', strtotime( $order_date_formatted ) );
@@ -1216,6 +1251,11 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 			__( 'IBAN', 'woocommerce-germanized' )      => $this->mask( $this->maybe_decrypt( $order->get_meta( '_direct_debit_iban' ) ) ),
 			__( 'BIC/SWIFT', 'woocommerce-germanized' ) => $this->maybe_decrypt( $order->get_meta( '_direct_debit_bic' ) ),
 		);
+
+		// The BIC is optional within the EEA.
+		if ( '' === (string) $sepa_fields[ __( 'BIC/SWIFT', 'woocommerce-germanized' ) ] ) {
+			unset( $sepa_fields[ __( 'BIC/SWIFT', 'woocommerce-germanized' ) ] );
+		}
 
 		$send_pre_notification = apply_filters( 'woocommerce_gzd_direct_debit_send_pre_notification', ( 'yes' === $this->enable_pre_notification && ! $sent_to_admin ), $this );
 
@@ -1557,6 +1597,11 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 
 		$text = $this->mandate_text;
 
+		// Remove the BIC line from the mandate text in case no BIC has been provided (optional within the EEA).
+		if ( array_key_exists( 'account_swift', $args ) && '' === trim( (string) $args['account_swift'] ) ) {
+			$text = preg_replace( '/^[^\S\r\n]*[^\[\r\n]*\[account_swift\][^\S\r\n]*(\r?\n)?/m', '', $text );
+		}
+
 		/**
 		 * Customer-controlled placeholders (e.g. billing data submitted via the Store API)
 		 * must be treated as plain text - never as HTML.
@@ -1770,7 +1815,7 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 				<input id="' . esc_attr( $id ) . '-account-iban" class="input-text wc-gzd-' . esc_attr( $id ) . '-account-iban" type="text" value="' . esc_attr( $account_data['iban'] ) . '" autocomplete="off" placeholder="" name="' . esc_attr( str_replace( '-', '_', $id ) ) . '_account_iban" />
 			</p>',
 			'account-bic'    => '<p class="form-row form-row-wide">
-				<label for="' . esc_attr( $id ) . '-account-bic">' . esc_html__( 'BIC/SWIFT', 'woocommerce-germanized' ) . ' <span class="required">*</span></label>
+				<label for="' . esc_attr( $id ) . '-account-bic">' . esc_html__( 'BIC/SWIFT', 'woocommerce-germanized' ) . ' <span class="optional">(' . esc_html__( 'optional within the EEA', 'woocommerce-germanized' ) . ')</span></label>
 				<input id="' . esc_attr( $id ) . '-account-bic" class="input-text wc-gzd-' . esc_attr( $id ) . '-account-bic" type="text" value="' . esc_attr( $account_data['bic'] ) . '" autocomplete="off" placeholder="" name="' . esc_attr( str_replace( '-', '_', $id ) ) . '_account_bic" />
 			</p>',
 		);
@@ -1813,6 +1858,42 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		<?php
 	}
 
+	/**
+	 * Whether the BIC is required for a certain IBAN. Within the European Economic Area (EEA)
+	 * the IBAN is sufficient for SEPA direct debits. For SEPA countries outside the EEA (e.g. Switzerland
+	 * or the United Kingdom) and for the legacy pain.008.002.02 format, which does not support
+	 * omitting the BIC, the BIC is still required.
+	 *
+	 * @param string $iban
+	 *
+	 * @return bool
+	 */
+	public function is_bic_required( $iban ) {
+		$iban        = $this->sanitize_iban( $iban );
+		$country     = strtoupper( substr( $iban, 0, 2 ) );
+		$is_required = true;
+
+		if ( 'pain.008.002.02' !== $this->pain_format && 2 === strlen( $country ) ) {
+			// Load the procedural php-iban functions.
+			new \PHP_IBAN\IBAN( $iban );
+
+			$membership  = function_exists( 'iban_country_get_membership' ) ? iban_country_get_membership( $country ) : '';
+			$is_eea      = 'eu_member' === $membership || ( 'efta_member' === $membership && 'CH' !== $country );
+			$is_required = ! $is_eea;
+		}
+
+		/**
+		 * Filter to adjust whether the BIC is required for a certain IBAN.
+		 *
+		 * @param bool $is_required Whether the BIC is required or not.
+		 * @param string $iban The (sanitized) IBAN.
+		 * @param WC_GZD_Gateway_Direct_Debit $gateway The gateway instance.
+		 *
+		 * @since 4.2.2
+		 */
+		return apply_filters( 'woocommerce_gzd_direct_debit_bic_required', $is_required, $iban, $this );
+	}
+
 	public function validate_fields() {
 		if ( ! $this->is_available() || ! isset( $_POST['payment_method'] ) || $_POST['payment_method'] !== $this->id ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			return;
@@ -1823,7 +1904,7 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		$bic     = ( isset( $_POST['direct_debit_account_bic'] ) ? $this->sanitize_bic( wp_unslash( $_POST['direct_debit_account_bic'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$country = ( isset( $_POST['billing_country'] ) ? wc_clean( wp_unslash( $_POST['billing_country'] ) ) : wc_gzd_get_base_country() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
-		if ( empty( $iban ) || empty( $holder ) || empty( $bic ) ) {
+		if ( empty( $iban ) || empty( $holder ) ) {
 			wc_add_notice( __( 'Please insert your SEPA account data.', 'woocommerce-germanized' ), 'error' );
 
 			return false;
@@ -1851,7 +1932,11 @@ Please notice: Period for pre-information of the SEPA direct debit is shortened 
 		}
 
 		// Validate BIC
-		if ( ! preg_match( '/^([a-zA-Z]){4}([a-zA-Z]){2}([0-9a-zA-Z]){2}([0-9a-zA-Z]{3})?$/', $bic ) ) {
+		if ( empty( $bic ) ) {
+			if ( $this->is_bic_required( $iban ) ) {
+				wc_add_notice( __( 'Please insert your BIC. The BIC is required for bank accounts outside the European Economic Area.', 'woocommerce-germanized' ), 'error' );
+			}
+		} elseif ( ! preg_match( '/^([a-zA-Z]){4}([a-zA-Z]){2}([0-9a-zA-Z]){2}([0-9a-zA-Z]{3})?$/', $bic ) ) {
 			wc_add_notice( __( 'Your BIC seems to be invalid.', 'woocommerce-germanized' ), 'error' );
 		}
 
