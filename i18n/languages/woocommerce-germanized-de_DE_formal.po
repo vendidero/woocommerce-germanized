@@ -24295,3 +24295,33 @@ msgstr "Legen Sie optional ein individuelles Einzugsdatum fest. Standardmäßig 
 #: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1981
 msgid "Please insert your BIC. The BIC is required for bank accounts outside the European Economic Area."
 msgstr "Bitte geben Sie Ihren BIC ein. Der BIC wird für Bankkonten außerhalb des Europäischen Wirtschaftsraums (EWR) benötigt."
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1812
+msgid "Booking"
+msgstr "Buchung"
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1815
+msgid "Bank default"
+msgstr "Standard der Bank"
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1816
+msgid "Book each order individually"
+msgstr "Jede Bestellung einzeln buchen"
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1817
+msgid "Book as one batch"
+msgstr "Als Sammelbuchung buchen"
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1819
+msgid "Choose whether your bank credits each direct debit of an export individually or as one batch booking. Individual bookings contain the order and mandate reference within your bank statement, which allows assigning them to orders automatically, e.g. via the StoreaBill bank sync. Your bank might charge a fee per booking."
+msgstr "Legen Sie fest, ob Ihre Bank die Lastschriften eines Exports einzeln oder als eine Sammelbuchung gutschreibt. Einzelbuchungen enthalten die Bestell- und Mandatsreferenz in Ihrem Kontoauszug, wodurch sie Bestellungen automatisch zugeordnet werden können, z. B. mit StoreaBill. Ihre Bank berechnet ggf. eine Gebühr pro Buchung."
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:723
+msgid "The following orders have been skipped:"
+msgstr "Folgende Bestellungen wurden übersprungen:"
+
+#. translators: 1: order number 2: reason
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:728
+#, php-format
+msgid "Order %1$s: %2$s"
+msgstr "Bestellung %1$s: %2$s"

@@ -580,6 +580,142 @@ class WC_GZD_Tests_Order_Direct_Debit extends WC_GZD_Unit_Test_Case {
 		$this->assertSame( '2026-03-15', date_i18n( 'Y-m-d', $this->gateway->get_debit_date( $order ) ) );
 	}
 
+	public function test_sepa_xml_references_are_stored_on_export() {
+		update_option(
+			'woocommerce_direct-debit_settings',
+			array(
+				'company_account_holder'        => 'Test GmbH',
+				'company_account_iban'          => 'DE02120300000000202051',
+				'company_account_bic'           => 'BYLADEM1001',
+				'company_identification_number' => 'DE98 ZZZ0 9999 9999 99',
+			)
+		);
+
+		$gateway = new WC_GZD_Gateway_Direct_Debit();
+		$today   = current_time( 'Y-m-d' );
+		$first   = $this->create_export_order( 'MANDAT-A', PaymentInformation::S_ONEOFF, $today . ' 10:00:00', $today );
+		$second  = $this->create_export_order( 'MANDAT-B', PaymentInformation::S_ONEOFF, $today . ' 10:00:00', $today );
+
+		$this->assertSame( 'DE98ZZZ09999999999', $gateway->get_creditor_id() );
+		$this->assertSame( 'ORDER-' . $first->get_order_number(), $gateway->get_end_to_end_id( $first ) );
+
+		$xml = new DOMDocument();
+		$xml->loadXML( $gateway->get_sepa_xml( array( $first, $second ) ) );
+		$path = new DOMXPath( $xml );
+		$path->registerNamespace( 's', $xml->documentElement->namespaceURI );
+
+		$this->assertSame( 'ORDER-' . $first->get_order_number(), $path->evaluate( 'string(//s:DrctDbtTxInf[1]/s:PmtId/s:EndToEndId)' ) );
+		$this->assertSame( 'ORDER-' . $second->get_order_number(), $path->evaluate( 'string(//s:DrctDbtTxInf[2]/s:PmtId/s:EndToEndId)' ) );
+		// Bank default: no batch booking element.
+		$this->assertSame( 0, $path->query( '//s:BtchBookg' )->length );
+
+		$msg_id     = $path->evaluate( 'string(//s:GrpHdr/s:MsgId)' );
+		$payment_id = $path->evaluate( 'string(//s:PmtInf/s:PmtInfId)' );
+
+		$gateway->mark_orders_exported( array( $first, $second ) );
+
+		foreach ( array( $first, $second ) as $order ) {
+			$order = wc_get_order( $order->get_id() );
+
+			$this->assertSame( $msg_id, $order->get_meta( '_direct_debit_message_id' ) );
+			$this->assertSame( $payment_id, $order->get_meta( '_direct_debit_payment_id' ) );
+			$this->assertSame( 'ORDER-' . $order->get_order_number(), $order->get_meta( '_direct_debit_end_to_end_id' ) );
+			$this->assertSame( wc_format_decimal( $order->get_total(), 2 ), $order->get_meta( '_direct_debit_amount' ) );
+		}
+
+		// The exported date is the same for all orders of an export.
+		$this->assertSame( wc_get_order( $first->get_id() )->get_meta( '_direct_debit_exported_date' ), wc_get_order( $second->get_id() )->get_meta( '_direct_debit_exported_date' ) );
+	}
+
+	public function test_mark_orders_exported_with_stored_references() {
+		update_option(
+			'woocommerce_direct-debit_settings',
+			array(
+				'company_account_holder'        => 'Test GmbH',
+				'company_account_iban'          => 'DE02120300000000202051',
+				'company_account_bic'           => 'BYLADEM1001',
+				'company_identification_number' => 'DE98ZZZ09999999999',
+			)
+		);
+
+		$gateway = new WC_GZD_Gateway_Direct_Debit();
+		$order   = $this->create_export_order( 'MANDAT-LATER', PaymentInformation::S_ONEOFF, current_time( 'Y-m-d' ) . ' 10:00:00', current_time( 'Y-m-d' ) );
+
+		$gateway->get_sepa_xml( array( $order ) );
+		$references = $gateway->get_sepa_references();
+
+		$this->assertArrayHasKey( $order->get_id(), $references );
+
+		// E.g. after the bank accepted the direct debits within a later request.
+		$other = new WC_GZD_Gateway_Direct_Debit();
+		$other->mark_orders_exported( array( $order ), $references, 'Submitted to the bank.' );
+
+		$order = wc_get_order( $order->get_id() );
+		$notes = wc_get_order_notes( array( 'order_id' => $order->get_id() ) );
+
+		$this->assertTrue( $other->is_exported( $order ) );
+		$this->assertSame( $references[ $order->get_id() ]['payment_id'], $order->get_meta( '_direct_debit_payment_id' ) );
+		$this->assertSame( 'ORDER-' . $order->get_order_number(), $order->get_meta( '_direct_debit_end_to_end_id' ) );
+		$this->assertSame( 'Submitted to the bank.', $notes[0]->content );
+	}
+
+	public function test_export_skip_reason() {
+		$order  = $this->create_order();
+		$filter = function ( $reason, $skip_order ) use ( $order ) {
+			return $skip_order->get_id() === $order->get_id() ? ' Already submitted to the bank. ' : $reason;
+		};
+
+		$this->assertSame( '', $this->gateway->get_export_skip_reason( $order ) );
+
+		add_filter( 'woocommerce_gzd_direct_debit_export_skip_reason', $filter, 10, 2 );
+		$reason = $this->gateway->get_export_skip_reason( $order );
+		$other  = $this->gateway->get_export_skip_reason( $this->create_order() );
+		remove_filter( 'woocommerce_gzd_direct_debit_export_skip_reason', $filter, 10 );
+
+		$this->assertSame( 'Already submitted to the bank.', $reason );
+		$this->assertSame( '', $other );
+	}
+
+	public function test_sepa_xml_end_to_end_id_filter() {
+		$order  = $this->create_order();
+		$filter = function () {
+			return 'Ünzulässig/€-0123456789012345678901234567890123456789';
+		};
+
+		add_filter( 'woocommerce_gzd_direct_debit_sepa_xml_end_to_end_id', $filter );
+		$end_to_end_id = $this->gateway->get_end_to_end_id( $order );
+		remove_filter( 'woocommerce_gzd_direct_debit_sepa_xml_end_to_end_id', $filter );
+
+		$this->assertSame( 'nzulssig/-0123456789012345678901234', $end_to_end_id );
+		$this->assertSame( 35, strlen( $end_to_end_id ) );
+	}
+
+	public function test_sepa_xml_batch_booking() {
+		$settings = array(
+			'company_account_holder'        => 'Test GmbH',
+			'company_account_iban'          => 'DE02120300000000202051',
+			'company_account_bic'           => 'BYLADEM1001',
+			'company_identification_number' => 'DE98ZZZ09999999999',
+		);
+
+		foreach ( array(
+			'no'  => 'false',
+			'yes' => 'true',
+		) as $setting => $expected ) {
+			update_option( 'woocommerce_direct-debit_settings', array_merge( $settings, array( 'batch_booking' => $setting ) ) );
+
+			$gateway = new WC_GZD_Gateway_Direct_Debit();
+			$order   = $this->create_export_order( 'MANDAT-BATCH', PaymentInformation::S_ONEOFF, current_time( 'Y-m-d' ) . ' 10:00:00', current_time( 'Y-m-d' ) );
+
+			$xml = new DOMDocument();
+			$xml->loadXML( $gateway->get_sepa_xml( array( $order ) ) );
+			$path = new DOMXPath( $xml );
+			$path->registerNamespace( 's', $xml->documentElement->namespaceURI );
+
+			$this->assertSame( $expected, $path->evaluate( 'string(//s:PmtInf/s:BtchBookg)' ) );
+		}
+	}
+
 	public function test_sepa_xml_without_bic() {
 		update_option(
 			'woocommerce_direct-debit_settings',

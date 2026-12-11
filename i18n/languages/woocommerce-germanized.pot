@@ -10225,3 +10225,33 @@ msgstr ""
 #: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1981
 msgid "Please insert your BIC. The BIC is required for bank accounts outside the European Economic Area."
 msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1812
+msgid "Booking"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1815
+msgid "Bank default"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1816
+msgid "Book each order individually"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1817
+msgid "Book as one batch"
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:1819
+msgid "Choose whether your bank credits each direct debit of an export individually or as one batch booking. Individual bookings contain the order and mandate reference within your bank statement, which allows assigning them to orders automatically, e.g. via the StoreaBill bank sync. Your bank might charge a fee per booking."
+msgstr ""
+
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:723
+msgid "The following orders have been skipped:"
+msgstr ""
+
+#. translators: 1: order number 2: reason
+#: includes/gateways/direct-debit/class-wc-gzd-gateway-direct-debit.php:728
+#, php-format
+msgid "Order %1$s: %2$s"
+msgstr ""
