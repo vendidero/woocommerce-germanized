@@ -143,8 +143,38 @@ class WC_GZD_Hook_Priorities {
 		return $priority;
 	}
 
+	/**
+	 * Returns the priority a callback is currently registered with. Falls back to the
+	 * (cached) priority in case the callback is not (yet) registered.
+	 *
+	 * @param string $hook
+	 * @param string $callback
+	 * @param int $fallback
+	 *
+	 * @return int
+	 */
+	public function get_current_priority( $hook, $callback, $fallback = 10 ) {
+		$priority = has_filter( $hook, $callback );
+
+		if ( false !== $priority && is_numeric( $priority ) ) {
+			return (int) $priority;
+		}
+
+		return $this->get_priority( $hook, $callback, $fallback );
+	}
+
 	public function update_priority( $hook, $callback, $new_priority = 10, $old_priority = false, $fallback = 10 ) {
 		$old_priority = is_numeric( $old_priority ) ? $old_priority : $this->get_priority( $hook, $callback, $fallback );
+
+		/**
+		 * The (cached) priority might not match the priority the callback is actually registered with,
+		 * e.g. due to an outdated cache. Use the actual priority to make sure the callback is moved.
+		 */
+		$current_priority = has_filter( $hook, $callback );
+
+		if ( false !== $current_priority && is_numeric( $current_priority ) ) {
+			$old_priority = (int) $current_priority;
+		}
 
 		/**
 		 * Store old priorities to allow restoring the old position.
@@ -234,13 +264,24 @@ class WC_GZD_Hook_Priorities {
 	}
 
 	public function force_hook_order_queued() {
-		foreach ( $this->hook_order_queue as $queue ) {
+		/**
+		 * Process each queued item only once. Otherwise, e.g. in case force_hook_order() is called
+		 * during after_setup_theme, the order would be applied twice, reverting a switch of priorities.
+		 */
+		$hook_order_queue       = $this->hook_order_queue;
+		$this->hook_order_queue = array();
+
+		foreach ( $hook_order_queue as $queue ) {
 			$hook            = $queue['hook'];
 			$hooks_to_change = array();
 
+			/**
+			 * Determine the priorities the callbacks are actually registered with (before changing any of them)
+			 * instead of relying on the (cached) priorities only.
+			 */
 			foreach ( $queue['functions'] as $function_data ) {
-				$new_prio  = is_numeric( $function_data['new_priority'] ) ? $function_data['new_priority'] : $this->get_priority( $hook, $function_data['new_priority'] );
-				$old_prio  = $this->get_priority( $hook, $function_data['function'] );
+				$new_prio  = is_numeric( $function_data['new_priority'] ) ? $function_data['new_priority'] : $this->get_current_priority( $hook, $function_data['new_priority'] );
+				$old_prio  = $this->get_current_priority( $hook, $function_data['function'] );
 				$last_hook = isset( $hooks_to_change[ count( $hooks_to_change ) - 1 ] ) ? $hooks_to_change[ count( $hooks_to_change ) - 1 ] : false;
 
 				if ( $last_hook && $new_prio <= $last_hook['new_priority'] ) {
@@ -288,6 +329,14 @@ class WC_GZD_Hook_Priorities {
 			if ( ! empty( $this->priorities ) ) {
 				foreach ( $this->priorities as $hook => $functions ) {
 					foreach ( $functions as $function => $old_prio ) {
+						/**
+						 * In case the priority has already been changed by Germanized, store the original priority.
+						 */
+						if ( isset( $this->original_priorities[ $hook ][ $function ] ) ) {
+							$this->priorities[ $hook ][ $function ] = $this->original_priorities[ $hook ][ $function ];
+							continue;
+						}
+
 						$prio = has_action( $hook, $function );
 
 						if ( false === $prio ) {
