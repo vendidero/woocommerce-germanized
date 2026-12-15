@@ -1017,7 +1017,7 @@ class WC_GZD_Admin {
 	public function init_legal_page_metabox( $post ) {
 		echo '<p class="small">' . esc_html__( 'Add content which will be replacing default page content within emails.', 'woocommerce-germanized' ) . '</p>';
 		wp_editor(
-			htmlspecialchars_decode( get_post_meta( $post->ID, '_legal_text', true ) ),
+			wc_gzd_prepare_html_for_editor( get_post_meta( $post->ID, '_legal_text', true ) ),
 			'legal_page_email_content',
 			array(
 				'textarea_name' => '_legal_text',
@@ -1083,7 +1083,7 @@ class WC_GZD_Admin {
 		echo '<p class="small">' . esc_html__( 'This content will be shown as short product description within checkout and emails.', 'woocommerce-germanized' ) . '</p>';
 
 		wp_editor(
-			htmlspecialchars_decode( get_post_meta( $post->ID, '_mini_desc', true ) ),
+			wc_gzd_prepare_html_for_editor( get_post_meta( $post->ID, '_mini_desc', true ) ),
 			'wc_gzd_product_mini_desc',
 			array(
 				'textarea_name' => '_mini_desc',
@@ -1097,7 +1097,7 @@ class WC_GZD_Admin {
 		echo '<p class="small">' . esc_html__( 'Inform your customers about product defects. This description will be shown on top of your product description and during cart/checkout.', 'woocommerce-germanized' ) . '</p>';
 
 		wp_editor(
-			htmlspecialchars_decode( get_post_meta( $post->ID, '_defect_description', true ) ),
+			wc_gzd_prepare_html_for_editor( get_post_meta( $post->ID, '_defect_description', true ) ),
 			'wc_gzd_product_defect_description',
 			array(
 				'textarea_name' => '_defect_description',
