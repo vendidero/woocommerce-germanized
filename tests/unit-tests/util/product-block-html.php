@@ -137,10 +137,27 @@ class WC_GZD_Tests_Util_Product_Block_Html extends WC_GZD_Unit_Test_Case {
 		$this->assertDoesNotMatchRegularExpression( '/<span[^>]*onfocus/', $texturized );
 	}
 
+	/**
+	 * The exact serialization depends on the libxml version (e.g. libxml 2.13+ always uses double quotes
+	 * and &quot; within attributes) - compare the parsed result instead.
+	 */
 	public function test_dom_document_html_preserves_braces() {
-		$dom = wc_gzd_get_dom_document( '<div data-json="{&quot;a&quot;:1}">{ text }</div>' );
+		$dom  = wc_gzd_get_dom_document( '<div data-json="{&quot;a&quot;:1}">{ text }</div>' );
+		$html = wc_gzd_get_dom_document_html( $dom );
 
-		$this->assertSame( '<div data-json=\'{"a":1}\'>{ text }</div>', trim( wc_gzd_get_dom_document_html( $dom ) ) );
+		$this->assertIsString( $html );
+		$this->assertStringNotContainsString( 'wcgzdbrace', $html );
+
+		$parsed = new DOMDocument( '1.0', 'utf-8' );
+		libxml_use_internal_errors( true );
+		$parsed->loadHTML( '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . trim( $html ), LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
+		libxml_clear_errors();
+
+		$div = $parsed->getElementsByTagName( 'div' )->item( 0 );
+
+		$this->assertNotNull( $div );
+		$this->assertSame( '{"a":1}', $div->getAttribute( 'data-json' ) );
+		$this->assertSame( '{ text }', $div->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 	}
 
 	public function test_element_not_found_in_original_html() {
