@@ -166,7 +166,7 @@
 
                     if ( _.size( locations ) ) {
                         _.each( locations, function( title, key ) {
-                            $location_list.append( '<li class="wc-gzd-legal-checkbox-location" data-location="' + key + '">' + title + '</li>' );
+                            $location_list.append( $( '<li class="wc-gzd-legal-checkbox-location"></li>' ).attr( 'data-location', key ).text( title ) );
                         } );
                     }
                 },

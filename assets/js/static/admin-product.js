@@ -135,12 +135,15 @@ jQuery( function ( $ ) {
                 $( 'select[name="_delivery_time"] option' ).remove().trigger( 'change' );
                 $( 'select[name="_manufacturer"] option' ).remove().trigger( 'change' );
 
+                /**
+                 * Term names are read via text() (entities decoded) - never parse them as HTML.
+                 */
                 if ( delivery_time ) {
-                    $( 'select[name="_delivery_time"]' ).append( '<option value="' + delivery_time + '" selected="selected">' + delivery_time_name + '</option>' );
+                    $( 'select[name="_delivery_time"]' ).append( new Option( delivery_time_name, delivery_time, true, true ) );
                 }
 
                 if ( manufacturer ) {
-                    $( 'select[name="_manufacturer"]' ).append( '<option value="' + manufacturer + '" selected="selected">' + manufacturer_name + '</option>' );
+                    $( 'select[name="_manufacturer"]' ).append( new Option( manufacturer_name, manufacturer, true, true ) );
                 }
 
                 /**

@@ -910,39 +910,48 @@ if ( ! function_exists( 'woocommerce_gzd_add_variation_options' ) ) {
 
 			do_action( 'woocommerce_gzd_before_add_variation_options', $options, $gzd_product, $product );
 
-			$options = array_merge(
-				$options,
-				array(
-					'delivery_time'                  => $gzd_product->get_delivery_time_html(),
-					'unit_price'                     => $gzd_product->get_unit_price_html(),
-					'product_units'                  => $gzd_product->get_unit_product_html(),
-					'tax_info'                       => $gzd_product->get_tax_info(),
-					'shipping_costs_info'            => $gzd_product->get_shipping_costs_html(),
-					'defect_description'             => $gzd_product->get_formatted_defect_description(),
-					'deposit_amount'                 => $gzd_product->get_deposit_amount_html(),
-					'deposit_packaging_type'         => $gzd_product->get_deposit_packaging_type_title(),
-					'product_safety_attachments'     => $gzd_product->get_product_safety_attachments_html(),
-					'has_product_safety_information' => $gzd_product->has_product_safety_information(),
-					'manufacturer'                   => $gzd_product->get_manufacturer_html(),
-					'safety_instructions'            => $gzd_product->get_formatted_safety_instructions(),
-					'wireless_electronic_device'     => $gzd_product->is_wireless_electronic_device() ? 'yes' : 'no',
-					'power_supply'                   => $gzd_product->get_power_supply_html(),
-					'garan_label'                    => $gzd_product->get_garan_label_html(),
-					'legal_guarantee'                => $gzd_product->get_legal_guarantee_html(),
-					'is_food'                        => $gzd_product->is_food() ? 'yes' : 'no',
-					'food_description'               => $gzd_product->is_food() ? $gzd_product->get_formatted_food_description() : '',
-					'food_place_of_origin'           => $gzd_product->is_food() ? $gzd_product->get_formatted_food_place_of_origin() : '',
-					'food_distributor'               => $gzd_product->is_food() ? $gzd_product->get_formatted_food_distributor() : '',
-					'alcohol_content'                => $gzd_product->is_food() && ( $gzd_product->includes_alcohol() || $gzd_product->is_non_alcoholic() ) ? $gzd_product->get_formatted_alcohol_content() : '',
-					'includes_alcohol'               => $gzd_product->is_food() && $gzd_product->includes_alcohol() ? 'yes' : 'no',
-					'drained_weight'                 => $gzd_product->is_food() ? $gzd_product->get_formatted_drain_weight() : '',
-					'net_filling_quantity'           => $gzd_product->is_food() ? $gzd_product->get_formatted_net_filling_quantity() : '',
-					'ingredients'                    => $gzd_product->is_food() ? wpautop( $gzd_product->get_formatted_ingredients() ) : '',
-					'allergenic'                     => $gzd_product->is_food() ? wpautop( $gzd_product->get_formatted_allergenic() ) : '',
-					'nutrients'                      => $gzd_product->is_food() ? $gzd_product->get_nutrients_html() : '',
-					'nutri_score'                    => $gzd_product->is_food() ? $gzd_product->get_formatted_nutri_score() : '',
-				)
+			$gzd_options = array(
+				'delivery_time'                  => $gzd_product->get_delivery_time_html(),
+				'unit_price'                     => $gzd_product->get_unit_price_html(),
+				'product_units'                  => $gzd_product->get_unit_product_html(),
+				'tax_info'                       => $gzd_product->get_tax_info(),
+				'shipping_costs_info'            => $gzd_product->get_shipping_costs_html(),
+				'defect_description'             => $gzd_product->get_formatted_defect_description(),
+				'deposit_amount'                 => $gzd_product->get_deposit_amount_html(),
+				'deposit_packaging_type'         => $gzd_product->get_deposit_packaging_type_title(),
+				'product_safety_attachments'     => $gzd_product->get_product_safety_attachments_html(),
+				'has_product_safety_information' => $gzd_product->has_product_safety_information(),
+				'manufacturer'                   => $gzd_product->get_manufacturer_html(),
+				'safety_instructions'            => $gzd_product->get_formatted_safety_instructions(),
+				'wireless_electronic_device'     => $gzd_product->is_wireless_electronic_device() ? 'yes' : 'no',
+				'power_supply'                   => $gzd_product->get_power_supply_html(),
+				'garan_label'                    => $gzd_product->get_garan_label_html(),
+				'legal_guarantee'                => $gzd_product->get_legal_guarantee_html(),
+				'is_food'                        => $gzd_product->is_food() ? 'yes' : 'no',
+				'food_description'               => $gzd_product->is_food() ? $gzd_product->get_formatted_food_description() : '',
+				'food_place_of_origin'           => $gzd_product->is_food() ? $gzd_product->get_formatted_food_place_of_origin() : '',
+				'food_distributor'               => $gzd_product->is_food() ? $gzd_product->get_formatted_food_distributor() : '',
+				'alcohol_content'                => $gzd_product->is_food() && ( $gzd_product->includes_alcohol() || $gzd_product->is_non_alcoholic() ) ? $gzd_product->get_formatted_alcohol_content() : '',
+				'includes_alcohol'               => $gzd_product->is_food() && $gzd_product->includes_alcohol() ? 'yes' : 'no',
+				'drained_weight'                 => $gzd_product->is_food() ? $gzd_product->get_formatted_drain_weight() : '',
+				'net_filling_quantity'           => $gzd_product->is_food() ? $gzd_product->get_formatted_net_filling_quantity() : '',
+				'ingredients'                    => $gzd_product->is_food() ? wpautop( $gzd_product->get_formatted_ingredients() ) : '',
+				'allergenic'                     => $gzd_product->is_food() ? wpautop( $gzd_product->get_formatted_allergenic() ) : '',
+				'nutrients'                      => $gzd_product->is_food() ? $gzd_product->get_nutrients_html() : '',
+				'nutri_score'                    => $gzd_product->is_food() ? $gzd_product->get_formatted_nutri_score() : '',
 			);
+
+			/**
+			 * The variation data is inserted as HTML via JS (see add-to-cart-variation.js). Apply the same
+			 * sanitization as the server-side templates (wp_kses_post, incl. SVG for labels).
+			 */
+			foreach ( $gzd_options as $key => $value ) {
+				if ( is_string( $value ) ) {
+					$gzd_options[ $key ] = wc_gzd_kses_post_svg( $value );
+				}
+			}
+
+			$options = array_merge( $options, $gzd_options );
 
 			if ( ! empty( $options['ingredients'] ) ) {
 				$options['ingredients_heading'] = esc_html( apply_filters( 'woocommerce_gzd_product_ingredients_heading', __( 'Ingredients', 'woocommerce-germanized' ) ) );

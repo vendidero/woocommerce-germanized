@@ -803,7 +803,7 @@ class WC_Germanized_Meta_Box_Product_Data {
 				<div class="wc-gzd-product-editor-wrap">
 					<?php
 					wp_editor(
-						htmlspecialchars_decode( $_gzd_product->get_safety_instructions( 'edit' ) ),
+						wc_gzd_prepare_html_for_editor( $_gzd_product->get_safety_instructions( 'edit' ) ),
 						'_safety_instructions',
 						array(
 							'textarea_name' => '_safety_instructions',

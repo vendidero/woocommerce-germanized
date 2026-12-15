@@ -622,10 +622,10 @@ final class Checkout {
 			$checkboxes_for_api[] = array(
 				'id'                       => $id,
 				'name'                     => $checkbox->get_html_name(),
-				'label'                    => $checkbox->get_label(),
+				'label'                    => wp_kses_post( $checkbox->get_label() ),
 				'wrapper_classes'          => array_diff( $checkbox->get_html_wrapper_classes(), array( 'validate-required', 'form-row' ) ),
 				'custom_styles'            => $checkbox->get_html_style(),
-				'error_message'            => apply_filters( 'woocommerce_gzd_checkout_block_checkbox_show_inline_error_message', true, $checkbox ) ? $checkbox->get_error_message() : '',
+				'error_message'            => apply_filters( 'woocommerce_gzd_checkout_block_checkbox_show_inline_error_message', true, $checkbox ) ? wp_kses_post( $checkbox->get_error_message() ) : '',
 				'html_id'                  => $checkbox->get_html_id(),
 				'has_checkbox'             => ! $checkbox->hide_input(),
 				'show_for_payment_methods' => $checkbox->get_show_for_payment_methods(),
@@ -642,7 +642,7 @@ final class Checkout {
 				'needs_legal_guarantee'                => wc_gzd_cart_needs_legal_guarantee(),
 				'photovoltaic_system_law_details'      => wc_gzd_cart_get_photovoltaic_systems_law_details(),
 				'checkboxes'                           => $checkboxes_for_api,
-				'shipping_costs_notice'                => wc_gzd_get_shipping_costs_text(),
+				'shipping_costs_notice'                => wp_kses_post( wc_gzd_get_shipping_costs_text() ),
 				'mini_cart_show_shipping_costs_notice' => wc()->cart ? woocommerce_gzd_mini_cart_show_shipping_costs_notice() : false,
 				'direct_debit'                         => array(
 					'holder' => '',

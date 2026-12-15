@@ -870,6 +870,19 @@ function wc_gzd_sanitize_html_text_field( $value ) {
 	return trim( wp_unslash( wp_filter_post_kses( addslashes( $value ) ) ) );
 }
 
+/**
+ * Prepares stored HTML content (e.g. product or legal page meta) to be loaded into an editor (wp_editor).
+ * Legacy values may be stored entity-encoded and are decoded to show the actual markup. Decoding may turn
+ * (sanitized) plain text into markup again - sanitize after decoding, as done when outputting the content.
+ *
+ * @param string $content
+ *
+ * @return string
+ */
+function wc_gzd_prepare_html_for_editor( $content ) {
+	return wp_kses_post( htmlspecialchars_decode( (string) $content ) );
+}
+
 function wc_gzd_convert_coupon_to_voucher( $coupon ) {
 	$coupon = new WC_Coupon( $coupon );
 	WC_GZD_Coupon_Helper::instance()->convert_coupon_to_voucher( $coupon );
@@ -1182,11 +1195,16 @@ function _wc_gzd_page_shortcode( $atts, $content = '' ) {
 		if ( empty( $atts['text'] ) ) {
 			$content = get_the_title( $atts['id'] );
 		} else {
-			$content = $atts['text'];
+			/**
+			 * Shortcode attributes are plain text. Older WordPress versions decode escape sequences (e.g. \x3c)
+			 * within attributes which would otherwise allow injecting markup.
+			 */
+			$content = esc_html( $atts['text'] );
 		}
 	}
 
-	$url = ( empty( $atts['url'] ) ? get_permalink( $atts['id'] ) : $atts['url'] );
+	$content = wp_kses_post( $content );
+	$url     = ( empty( $atts['url'] ) ? get_permalink( $atts['id'] ) : $atts['url'] );
 
 	return '<a href="' . esc_url( $url ) . '" target="' . esc_attr( $atts['target'] ) . '">' . $content . '</a>';
 }
@@ -2106,6 +2124,15 @@ function wc_gzd_get_dom_document( $html ) {
 	}
 
 	/**
+	 * Replace braces (incl. their character references) by a placeholder which is restored on serialization.
+	 * libxml's HTML serializer does not escape attribute values between &{ and the next } (HTML 4 script entities)
+	 * which would turn a sanitized value such as &amp;{&gt;} into a raw > within the attribute.
+	 *
+	 * @see wc_gzd_get_dom_document_html()
+	 */
+	$html = wc_gzd_dom_document_protect_braces( $html );
+
+	/**
 	 * Load without HTML wrappers (html, body). Force UTF-8 encoding.
 	*/
 	@$dom->loadHTML( '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . $html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
@@ -2131,12 +2158,172 @@ function wc_gzd_get_dom_document_html( $dom ) {
 
 	if ( $html ) {
 		$html = str_replace( '<?xml version="1.0" encoding="UTF-8"?>', '', $html );
+		$html = wc_gzd_dom_document_restore_braces( $html );
+
+		/**
+		 * libxml's HTML serializer does not escape attribute values between &{ and the next }.
+		 * Braces are replaced before loading the document (see wc_gzd_get_dom_document()) - never return
+		 * markup which still contains an unescaped &{ sequence.
+		 */
+		if ( false !== strpos( $html, '&{' ) ) {
+			$html = false;
+		}
 	}
 
 	return $html;
 }
 
+/**
+ * Returns a (per request) random placeholder used to replace braces before loading HTML into a DOMDocument.
+ *
+ * @return string
+ */
+function wc_gzd_dom_document_brace_placeholder() {
+	static $placeholder = null;
+
+	if ( is_null( $placeholder ) ) {
+		$placeholder = 'wcgzdbrace' . strtolower( wp_generate_password( 12, false ) );
+	}
+
+	return $placeholder;
+}
+
+/**
+ * Replaces braces, incl. their numeric and named character references, by a placeholder.
+ *
+ * @param string $html
+ *
+ * @return string
+ */
+function wc_gzd_dom_document_protect_braces( $html ) {
+	$placeholder = wc_gzd_dom_document_brace_placeholder();
+	$html        = str_replace( '{', $placeholder, $html );
+	$html        = preg_replace( '/&#0*123(?![0-9]);?|&#x0*7b(?![0-9a-f]);?|&lbrace;|&lcub;/i', $placeholder, $html );
+
+	return is_string( $html ) ? $html : '';
+}
+
+/**
+ * Restores braces replaced by wc_gzd_dom_document_protect_braces().
+ *
+ * @param string $html
+ *
+ * @return string
+ */
+function wc_gzd_dom_document_restore_braces( $html ) {
+	return str_replace( wc_gzd_dom_document_brace_placeholder(), '{', $html );
+}
+
+/**
+ * Executes the hooks registered for certain locations (e.g. after the price) of a product block and inserts
+ * their output right after the element located via XPath.
+ *
+ * The block HTML may contain (author-controlled) markup which has already been sanitized. To make sure that markup
+ * stays byte-for-byte unchanged, the DOM is only used to locate the element. The hook output is spliced into
+ * the original HTML string right after the element's closing tag (located via WP_HTML_Tag_Processor) instead of
+ * re-serializing the document (DOMDocument::saveHTML() may turn sanitized attribute values into executable markup).
+ *
+ * WordPress versions without WP_HTML_Tag_Processor (< 6.2) fall back to inserting the output via DOM and
+ * re-serializing the (hardened, see wc_gzd_get_dom_document_html()) document.
+ *
+ * @param string $html
+ * @param string[] $x_paths
+ * @param WC_Product $org_product
+ * @param string $hook_prefix
+ *
+ * @return string
+ */
 function wc_gzd_register_hooks_in_product_block_html( $html, $x_paths, $org_product, $hook_prefix = 'woocommerce_gzd_after_product_grid_block_after_' ) {
+	if ( ! is_string( $html ) ) {
+		return $html;
+	}
+
+	if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+		return wc_gzd_register_hooks_in_product_block_html_via_dom( $html, $x_paths, $org_product, $hook_prefix );
+	}
+
+	$dom = wc_gzd_get_dom_document( $html );
+
+	if ( ! $dom ) {
+		return $html;
+	}
+
+	$finder     = new DomXPath( $dom );
+	$insertions = array();
+
+	foreach ( $x_paths as $location => $x_path ) {
+		$nodes = $finder->query( $x_path );
+
+		if ( ! $nodes || count( $nodes ) <= 0 ) {
+			continue;
+		}
+
+		$node   = $nodes->item( 0 );
+		$offset = wc_gzd_get_html_offset_after_dom_node( $html, $node, $finder );
+
+		if ( false === $offset ) {
+			continue;
+		}
+
+		$hook_html = wc_gzd_get_product_block_hook_html( $org_product, $hook_prefix . $location );
+
+		if ( '' !== trim( $hook_html ) ) {
+			$insertions[] = array(
+				'offset' => $offset,
+				'html'   => $hook_html,
+			);
+		}
+	}
+
+	if ( ! empty( $insertions ) ) {
+		$html = \Vendidero\Germanized\Utilities\HtmlTagProcessor::insert_at_offsets( $html, $insertions );
+	}
+
+	return $html;
+}
+
+/**
+ * Renders the output of a product block hook for a certain product.
+ *
+ * @param WC_Product $org_product
+ * @param string $hook_name
+ *
+ * @return string
+ */
+function wc_gzd_get_product_block_hook_html( $org_product, $hook_name ) {
+	global $product;
+
+	ob_start();
+	$old_product = false;
+
+	if ( $product && is_a( $product, 'WC_Product' ) ) {
+		$old_product = $product;
+	}
+
+	$product = $org_product;
+
+	do_action( $hook_name );
+	$hook_html = ob_get_clean();
+
+	if ( $old_product ) {
+		$product = $old_product;
+	}
+
+	return is_string( $hook_html ) ? $hook_html : '';
+}
+
+/**
+ * Fallback for WordPress versions without WP_HTML_Tag_Processor: insert the hook output via DOM
+ * and re-serialize the (hardened) document.
+ *
+ * @param string $html
+ * @param string[] $x_paths
+ * @param WC_Product $org_product
+ * @param string $hook_prefix
+ *
+ * @return string
+ */
+function wc_gzd_register_hooks_in_product_block_html_via_dom( $html, $x_paths, $org_product, $hook_prefix ) {
 	$dom = wc_gzd_get_dom_document( $html );
 
 	if ( ! $dom ) {
@@ -2149,43 +2336,29 @@ function wc_gzd_register_hooks_in_product_block_html( $html, $x_paths, $org_prod
 	foreach ( $x_paths as $location => $x_path ) {
 		$nodes = $finder->query( $x_path );
 
-		if ( count( $nodes ) <= 0 ) {
+		if ( ! $nodes || count( $nodes ) <= 0 ) {
 			continue;
 		}
 
-		$node = $nodes->item( 0 );
+		$node      = $nodes->item( 0 );
+		$hook_html = wc_gzd_get_product_block_hook_html( $org_product, $hook_prefix . $location );
 
-		ob_start();
-		global $product;
-		$old_product = false;
-
-		if ( $product && is_a( $product, 'WC_Product' ) ) {
-			$old_product = $product;
+		if ( '' === trim( $hook_html ) ) {
+			continue;
 		}
 
-		$product = $org_product;
+		$tmp_dom = wc_gzd_get_dom_document( $hook_html );
 
-		do_action( $hook_prefix . $location );
-		$hook_html = ob_get_clean();
+		if ( $tmp_dom ) {
+			$fragment = $node->ownerDocument->createDocumentFragment(); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 
-		if ( $old_product ) {
-			$product = $old_product;
-		}
+			foreach ( $tmp_dom->childNodes as $child ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+				$fragment->appendChild( $fragment->ownerDocument->importNode( $child, true ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			}
 
-		if ( ! empty( $hook_html ) ) {
-			$tmp_dom = wc_gzd_get_dom_document( $hook_html );
-
-			if ( $tmp_dom ) {
-				$fragment = $node->ownerDocument->createDocumentFragment(); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-
-				foreach ( $tmp_dom->childNodes as $child ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-					$fragment->appendChild( $fragment->ownerDocument->importNode( $child, true ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-				}
-
-				if ( count( $fragment->childNodes ) > 0 ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-					$node->parentNode->insertBefore( $fragment, $node->nextSibling ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-					$html_updated = true;
-				}
+			if ( count( $fragment->childNodes ) > 0 ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+				$node->parentNode->insertBefore( $fragment, $node->nextSibling ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+				$html_updated = true;
 			}
 		}
 	}
@@ -2199,6 +2372,47 @@ function wc_gzd_register_hooks_in_product_block_html( $html, $x_paths, $org_prod
 	}
 
 	return $html;
+}
+
+/**
+ * Returns the byte offset within the original HTML string right after the element represented by a DOM node
+ * (which has been located within a DOM loaded from that HTML) or false in case it could not be located reliably.
+ *
+ * The element is identified by its tag name, its exact class attribute and its occurrence among
+ * elements sharing tag name and class attribute.
+ *
+ * @param string $html
+ * @param DOMElement $node
+ * @param DOMXPath $finder
+ *
+ * @return int|false
+ */
+function wc_gzd_get_html_offset_after_dom_node( $html, $node, $finder ) {
+	if ( ! is_a( $node, 'DOMElement' ) || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+		return false;
+	}
+
+	$tag_name   = strtolower( $node->nodeName ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+	$class_attr = $node->hasAttribute( 'class' ) ? wc_gzd_dom_document_restore_braces( $node->getAttribute( 'class' ) ) : null;
+	$occurrence = 0;
+
+	if ( ! preg_match( '/^[a-z][a-z0-9-]*$/', $tag_name ) ) {
+		return false;
+	}
+
+	foreach ( $finder->query( '//' . $tag_name ) as $element ) {
+		if ( $element->isSameNode( $node ) ) {
+			break;
+		}
+
+		$element_class = $element->hasAttribute( 'class' ) ? wc_gzd_dom_document_restore_braces( $element->getAttribute( 'class' ) ) : null;
+
+		if ( $element_class === $class_attr ) {
+			++$occurrence;
+		}
+	}
+
+	return \Vendidero\Germanized\Utilities\HtmlTagProcessor::get_element_end_offset( $html, $tag_name, $class_attr, $occurrence );
 }
 
 function wc_gzd_get_html_classes( $classes ) {

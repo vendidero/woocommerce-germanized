@@ -843,6 +843,10 @@ class WC_GZD_Legal_Checkbox {
 		$titles                  = WC_GZD_Legal_Checkbox_Manager::instance()->get_locations();
 
 		foreach ( $this->get_locations() as $location ) {
+			if ( ! isset( $titles[ $location ] ) ) {
+				continue;
+			}
+
 			$data['location_titles'][ $location ] = $titles[ $location ];
 		}
 
@@ -1097,6 +1101,15 @@ class WC_GZD_Legal_Checkbox {
 
 	public function pre_update_option( $value, $old_value, $name ) {
 		$name = str_replace( $this->get_form_field_id_prefix(), '', $name );
+
+		/**
+		 * WooCommerce does not validate multiselect values against the available options.
+		 * Only allow locations supported by the checkbox.
+		 */
+		if ( 'locations' === $name ) {
+			$value = array_values( array_intersect( array_map( 'strval', (array) $value ), array_map( 'strval', (array) $this->get_supporting_locations() ) ) );
+		}
+
 		$this->update_option( $name, $value );
 
 		// Return old value to disable WP from saving the option
