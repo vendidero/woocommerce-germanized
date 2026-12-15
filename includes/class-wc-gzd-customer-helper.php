@@ -206,7 +206,24 @@ class WC_GZD_Customer_Helper {
 	 *
 	 * @see \Automattic\WooCommerce\Blocks\BlockTypes\OrderConfirmation\CreateAccount::process_form_post()
 	 */
-	public function maybe_disable_auth_cookies( $send_auth, $expire, $expiration, $user_id ) {
+	/**
+	 * WordPress passes the expiration and the user id to the send_auth_cookies filter. Third-party plugins
+	 * (e.g. 2FA plugins) may apply the filter with fewer arguments - make sure not to cause errors in that case.
+	 *
+	 * @param bool $send_auth
+	 * @param int $expire
+	 * @param int $expiration
+	 * @param int $user_id
+	 *
+	 * @return bool
+	 */
+	public function maybe_disable_auth_cookies( $send_auth, $expire = 0, $expiration = 0, $user_id = 0 ) {
+		$user_id = absint( $user_id );
+
+		if ( ! $user_id ) {
+			return $send_auth;
+		}
+
 		if ( $this->block_user_login( $user_id ) ) {
 			if ( WC()->session && true === WC()->session->get( 'doi_disable_login_after_account_creation' ) ) {
 				$send_auth = false;
