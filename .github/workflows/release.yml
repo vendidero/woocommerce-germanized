@@ -41,6 +41,9 @@ env:
   VERSION: ${{ inputs.version }}
   BRANCH: ${{ inputs.branch }}
   FORCE: ${{ inputs.force }}
+  # WP-CLI version used to generate the i18n JSON files. Pinned to keep builds reproducible (e.g. WP-CLI 3.x
+  # changed the options of wp i18n make-json, see --no-purge).
+  WP_CLI_VERSION: '2.12.0'
   TERM: xterm
 
 jobs:
@@ -99,20 +102,24 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '7.4'
-          tools: composer, wp-cli
+          tools: composer
           coverage: none
 
-      # setup-php only warns in case a tool could not be installed - make sure WP-CLI (needed to generate the
-      # i18n JSON files) is available, otherwise install the official build (checksum verified).
+      # Install the pinned WP-CLI version (official build, checksum verified) instead of the latest version
+      # provided by setup-php to make sure the build does not change with new WP-CLI releases.
       - name: Setup WP-CLI
         run: |
-          if ! command -v wp > /dev/null; then
-            echo "::warning::WP-CLI not available after setup-php, installing the official build."
-            curl -sSfL -o "${RUNNER_TEMP}/wp-cli.phar" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
-            EXPECTED=$(curl -sSfL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar.sha512 | awk '{print $1}')
-            echo "${EXPECTED}  ${RUNNER_TEMP}/wp-cli.phar" | sha512sum -c -
-            chmod +x "${RUNNER_TEMP}/wp-cli.phar"
-            sudo mv "${RUNNER_TEMP}/wp-cli.phar" /usr/local/bin/wp
+          WP_CLI_URL="https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar"
+          curl -sSfL -o "${RUNNER_TEMP}/wp-cli.phar" "${WP_CLI_URL}"
+          EXPECTED=$(curl -sSfL "${WP_CLI_URL}.sha512" | awk '{print $1}')
+          echo "${EXPECTED}  ${RUNNER_TEMP}/wp-cli.phar" | sha512sum -c -
+          chmod +x "${RUNNER_TEMP}/wp-cli.phar"
+          sudo mv "${RUNNER_TEMP}/wp-cli.phar" /usr/local/bin/wp
+          hash -r
+          INSTALLED=$(wp cli version | awk '{print $2}')
+          if [ "$INSTALLED" != "$WP_CLI_VERSION" ]; then
+            echo "::error::Expected WP-CLI ${WP_CLI_VERSION} but \"wp\" resolves to ${INSTALLED} ($(command -v wp))."
+            exit 1
           fi
           wp --info
 
