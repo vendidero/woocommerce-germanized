@@ -5,7 +5,7 @@ Requires at least: 5.4
 Tested up to: 7.2
 WC requires at least: 3.9
 WC tested up to: 11.3
-Stable tag: 4.2.1
+Stable tag: 4.2.2
 Requires PHP: 5.6
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -216,6 +216,19 @@ Please report security bugs found in the source code of the Germanized for WooCo
 6. Edit pdf documents (Pro)
 
 == Changelog ==
+= 4.2.2 =
+* Security: Potential XSS through the Featured Product block (contributor+) caused by re-serializing the block markup - thanks to Santh (Patchstack) for disclosing
+* Security: Harden the output of the legal checkbox labels within the checkout block, the variation data, the [page] shortcode and several admin fields (quick edit, legal checkbox locations, product editors)
+* Fix: Legal checkbox consent (e.g. terms, parcel delivery) not stored in case the checkout form is submitted with the legacy checkout nonce, e.g. via payment plugins or outdated theme templates
+* Fix: Fatal error during login in case third-party plugins (e.g. 2FA plugins) apply the send_auth_cookies filter with fewer arguments while the double opt-in login restriction is enabled
+* Fix: Missing payment methods and order button within custom checkouts (e.g. JetWooBuilder) caused by outdated cached hook priorities
+* Fix: Register the email hooks (e.g. legal page attachments) and the BCC field in case the WooCommerce mailer has been loaded before Germanized
+* Fix: Respect the review reminder consent withdrawal (opt-out link) in case Germanized Pro stored the consent
+* Fix: Mini cart (Interactivity API): show/hide the tax and shipping costs notices based on the actual cart data
+* Improvement: Improved support for Austria, Switzerland and Liechtenstein, e.g. DACH defaults, Swiss VAT rates and country-specific small business notices
+* Improvement: Safely auto-insert the encryption key into wp-config.php
+* Improvement: Point shipping related help links to the Shiptastic documentation
+
 = 4.2.1 =
 * Security: Potential Cross Site Scripting (XSS) through data-attribute in variation form - thanks to AndrewN for disclosing
 * Security: [Withdrawal button] Do not attach guest withdrawal requests to an order (and do not add order notes) in case the email submitted does not match the order email. The suspected order is shown in the admin email and preselected for manual assignment instead.
