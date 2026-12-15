@@ -9,25 +9,45 @@ msgstr ""
 "Project-Id-Version: Plugins - Germanized for WooCommerce - Stable Readme (latest release)\n"
 
 #. Found in changelog list item.
-msgid "Security: Potential Cross Site Scripting (XSS) through data-attribute in variation form - thanks to AndrewN for disclosing"
-msgstr "Security: Potential Cross Site Scripting (XSS) through data-attribute in variation form - thanks to AndrewN for disclosing"
+msgid "Security: Potential XSS through the Featured Product block (contributor+) caused by re-serializing the block markup - thanks to Santh (Patchstack) for disclosing"
+msgstr "Sicherheit: Mögliches XSS über den Block „Hervorgehobenes Produkt“ (ab Mitarbeiter-Rolle) durch das erneute Serialisieren des Block-Markups - danke an Santh (Patchstack) für die Meldung"
 
 #. Found in changelog list item.
-msgid "Security: [Withdrawal button] Do not attach guest withdrawal requests to an order (and do not add order notes) in case the email submitted does not match the order email. The suspected order is shown in the admin email and preselected for manual assignment instead."
-msgstr "Security: [Withdrawal button] Do not attach guest withdrawal requests to an order (and do not add order notes) in case the email submitted does not match the order email. The suspected order is shown in the admin email and preselected for manual assignment instead."
+msgid "Security: Harden the output of the legal checkbox labels within the checkout block, the variation data, the [page] shortcode and several admin fields (quick edit, legal checkbox locations, product editors)"
+msgstr "Sicherheit: Absicherung der Ausgabe der Beschriftungen rechtlicher Checkboxen im Checkout-Block, der Variationsdaten, des [page]-Shortcodes und mehrerer Admin-Felder (QuickEdit, Orte der rechtlichen Checkboxen, Produkt-Editoren)"
 
 #. Found in changelog list item.
-msgid "Improvement: [Withdrawal button] Prefer the order matching the submitted email in case multiple orders match the contract identification"
-msgstr "Improvement: [Withdrawal button] Prefer the order matching the submitted email in case multiple orders match the contract identification"
+msgid "Fix: Legal checkbox consent (e.g. terms, parcel delivery) not stored in case the checkout form is submitted with the legacy checkout nonce, e.g. via payment plugins or outdated theme templates"
+msgstr "Fix: Zustimmung zu rechtlichen Checkboxen (z. B. AGB, Paketdienstleister) wurde nicht gespeichert, wenn das Checkout-Formular mit der veralteten Checkout-Nonce abgesendet wurde, z. B. durch Zahlungs-Plugins oder veraltete Theme-Templates"
 
 #. Found in changelog list item.
-msgid "Improvement: Performance: cache the empty price check for shopmarks within the current request instead of rendering the product price for each shopmark, e.g. within product loops, variation data and Store API responses. Use the woocommerce_gzd_shopmarks_empty_price_html_check_cache_enabled filter to disable the cache."
-msgstr "Improvement: Performance: cache the empty price check for shopmarks within the current request instead of rendering the product price for each shopmark, e.g. within product loops, variation data and Store API responses. Use the woocommerce_gzd_shopmarks_empty_price_html_check_cache_enabled filter to disable the cache."
+msgid "Fix: Fatal error during login in case third-party plugins (e.g. 2FA plugins) apply the send_auth_cookies filter with fewer arguments while the double opt-in login restriction is enabled"
+msgstr "Fix: Fataler Fehler beim Login, wenn Drittanbieter-Plugins (z. B. 2FA-Plugins) den Filter send_auth_cookies mit weniger Argumenten aufrufen und die Login-Sperre des Double Opt-in aktiviert ist"
 
 #. Found in changelog list item.
-msgid "Fix: [Withdrawal button] Fall back to the country-specific default instead of \"none\" for unknown guest validation option values"
-msgstr "Fix: [Withdrawal button] Fall back to the country-specific default instead of \"none\" for unknown guest validation option values"
+msgid "Fix: Missing payment methods and order button within custom checkouts (e.g. JetWooBuilder) caused by outdated cached hook priorities"
+msgstr "Fix: Fehlende Zahlungsarten und fehlender Bestellbutton in individuellen Checkouts (z. B. JetWooBuilder) durch veraltete zwischengespeicherte Hook-Prioritäten"
 
 #. Found in changelog list item.
-msgid "Fix: Admin settings: hide section titles and descriptions in case none of the settings of the section is visible (e.g. depending on a disabled option)"
-msgstr "Fix: Admin settings: hide section titles and descriptions in case none of the settings of the section is visible (e.g. depending on a disabled option)"
+msgid "Fix: Register the email hooks (e.g. legal page attachments) and the BCC field in case the WooCommerce mailer has been loaded before Germanized"
+msgstr "Fix: E-Mail-Hooks (z. B. Anhänge der Rechtstexte) und das BCC-Feld werden registriert, auch wenn der WooCommerce-Mailer vor Germanized geladen wurde"
+
+#. Found in changelog list item.
+msgid "Fix: Respect the review reminder consent withdrawal (opt-out link) in case Germanized Pro stored the consent"
+msgstr "Fix: Widerruf der Einwilligung zur Bewertungserinnerung (Abmelde-Link) wird berücksichtigt, wenn Germanized Pro die Einwilligung gespeichert hat"
+
+#. Found in changelog list item.
+msgid "Fix: Mini cart (Interactivity API): show/hide the tax and shipping costs notices based on the actual cart data"
+msgstr "Fix: Mini-Warenkorb (Interactivity API): Steuer- und Versandkostenhinweise werden anhand der tatsächlichen Warenkorbdaten ein- bzw. ausgeblendet"
+
+#. Found in changelog list item.
+msgid "Improvement: Improved support for Austria, Switzerland and Liechtenstein, e.g. DACH defaults, Swiss VAT rates and country-specific small business notices"
+msgstr "Verbesserung: Bessere Unterstützung für Österreich, die Schweiz und Liechtenstein, z. B. DACH-Standardeinstellungen, Schweizer Mehrwertsteuersätze und länderspezifische Hinweise zur Kleinunternehmerregelung"
+
+#. Found in changelog list item.
+msgid "Improvement: Safely auto-insert the encryption key into wp-config.php"
+msgstr "Verbesserung: Sicheres automatisches Einfügen des Verschlüsselungsschlüssels in die wp-config.php"
+
+#. Found in changelog list item.
+msgid "Improvement: Point shipping related help links to the Shiptastic documentation"
+msgstr "Verbesserung: Hilfe-Links zum Versand verweisen auf die Shiptastic-Dokumentation"
