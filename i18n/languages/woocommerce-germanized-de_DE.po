@@ -10976,7 +10976,7 @@ msgstr "Versandkostenhinweis im Warenkorb."
 
 #: src/Blocks/Checkout.php:495
 msgid "Whether to show the shipping costs notice within the mini cart or not."
-msgstr ""
+msgstr "Ob der Versandkostenhinweis im Warenkorb-Dropdown angezeigt werden soll oder nicht."
 
 # @ woocommerce-germanized
 #: src/Blocks/Checkout.php:501 src/Blocks/Checkout.php:659
