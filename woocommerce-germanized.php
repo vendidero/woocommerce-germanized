@@ -572,31 +572,9 @@ if ( ! class_exists( 'WooCommerce_Germanized' ) ) :
 				 * This is necessary to enable filters for hook priorities to work while adjusting theme-specific elements.
 				 */
 				if ( did_action( 'woocommerce_loaded' ) ) {
-					if ( $this->is_pro() ) {
-						if ( ! did_action( 'woocommerce_gzdp_loaded' ) ) {
-							add_action( 'woocommerce_gzdp_loaded', array( $this, 'frontend_includes' ), 5 );
-						} else {
-							$this->frontend_includes();
-						}
-					} else {
-						$this->frontend_includes();
-					}
+					$this->maybe_frontend_includes();
 				} else {
-					add_action(
-						'woocommerce_loaded',
-						function () {
-							if ( $this->is_pro() ) {
-								if ( ! did_action( 'woocommerce_gzdp_loaded' ) ) {
-									add_action( 'woocommerce_gzdp_loaded', array( $this, 'frontend_includes' ), 5 );
-								} else {
-									$this->frontend_includes();
-								}
-							} else {
-								$this->frontend_includes();
-							}
-						},
-						5
-					);
+					add_action( 'woocommerce_loaded', array( $this, 'maybe_frontend_includes' ), 5 );
 				}
 			}
 
@@ -787,6 +765,41 @@ if ( ! class_exists( 'WooCommerce_Germanized' ) ) :
 		 */
 		public function frontend_includes() {
 			include_once WC_GERMANIZED_ABSPATH . 'includes/wc-gzd-template-hooks.php';
+		}
+
+		/**
+		 * Include the frontend hooks. In case the Pro version is active, wait for it to be loaded so that its
+		 * filters (e.g. hook priorities used to adjust theme-specific elements) are registered before.
+		 *
+		 * The Pro version may be active without being loaded, e.g. in case an outdated Pro version does not support
+		 * the current Germanized version. Pro loads during plugins_loaded - in case it has not been loaded afterwards,
+		 * include the frontend hooks anyway. Otherwise the whole frontend output (e.g. price labels, legal checkboxes,
+		 * the checkout payment section and order button) would be missing.
+		 */
+		public function maybe_frontend_includes() {
+			if ( ! $this->is_pro() || did_action( 'woocommerce_gzdp_loaded' ) ) {
+				$this->frontend_includes();
+				return;
+			}
+
+			add_action( 'woocommerce_gzdp_loaded', array( $this, 'frontend_includes' ), 5 );
+
+			if ( did_action( 'plugins_loaded' ) && ! doing_action( 'plugins_loaded' ) ) {
+				$this->frontend_includes_without_pro();
+			} else {
+				add_action( 'plugins_loaded', array( $this, 'frontend_includes_without_pro' ), PHP_INT_MAX );
+			}
+		}
+
+		/**
+		 * Fallback in case the Pro version is active but has not been loaded during plugins_loaded.
+		 */
+		public function frontend_includes_without_pro() {
+			if ( did_action( 'woocommerce_gzdp_loaded' ) ) {
+				return;
+			}
+
+			$this->frontend_includes();
 		}
 
 		/**
