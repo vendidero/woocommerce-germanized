@@ -21,7 +21,7 @@ final class MiniCart {
 			'init',
 			function () {
 				$assets = Package::container()->get( Assets::class );
-				$assets->register_script_module( 'woocommerce-germanized/mini-cart', 'build/modules/mini-cart.js', array( '@woocommerce/stores/woocommerce/cart' ) );
+				$assets->register_script_module( 'woocommerce-germanized/mini-cart', 'build/modules/mini-cart.js', array( self::get_cart_store_module_id() ) );
 			},
 			20
 		);
@@ -46,6 +46,30 @@ final class MiniCart {
 			5,
 			2
 		);
+	}
+
+	/**
+	 * The script module containing the cart state of the (shared) woocommerce store. WooCommerce 10.4 - 11.3
+	 * registers the cart store as a separate module (@woocommerce/stores/woocommerce/cart), as of WooCommerce 11.4
+	 * the cart state is part of the base store module (@woocommerce/stores/woocommerce).
+	 *
+	 * @return string
+	 */
+	public static function get_cart_store_module_id() {
+		$module_id = '@woocommerce/stores/woocommerce/cart';
+
+		if ( defined( 'WC_VERSION' ) && version_compare( WC_VERSION, '11.4.0-dev', '>=' ) ) {
+			$module_id = '@woocommerce/stores/woocommerce';
+		}
+
+		/**
+		 * Filter the script module id of the WooCommerce cart store the mini cart notices depend on.
+		 *
+		 * @param string $module_id The script module id.
+		 *
+		 * @since 4.2.3
+		 */
+		return apply_filters( 'woocommerce_gzd_mini_cart_cart_store_module_id', $module_id );
 	}
 
 	private function adjust_markup() {
