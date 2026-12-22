@@ -120,6 +120,40 @@ install_wp() {
 	download https://raw.github.com/markoheijnen/wp-mysqli/master/db.php $WP_CORE_DIR/wp-content/db.php
 }
 
+# Git ref of the WordPress/wordpress-develop GitHub mirror matching WP_TESTS_TAG (tags/7.2 -> 7.2.0, branches/6.4 -> 6.4).
+github_tests_ref() {
+	local ref
+	case "$WP_TESTS_TAG" in
+		tags/*)
+			ref="${WP_TESTS_TAG#tags/}"
+			if [[ $ref =~ ^[0-9]+\.[0-9]+$ ]]; then
+				ref="$ref.0"
+			fi
+			;;
+		branches/*)
+			ref="${WP_TESTS_TAG#branches/}"
+			;;
+		*)
+			ref="trunk"
+			;;
+	esac
+	echo "$ref"
+}
+
+# Fallback in case develop.svn.wordpress.org is unavailable (e.g. 504 Gateway Time-out): sparse checkout of the
+# test suite from the GitHub mirror.
+download_test_suite_from_github() {
+	local tmp_dir
+	tmp_dir=$(mktemp -d)
+
+	git clone --quiet --depth 1 --filter=blob:none --sparse --branch "$(github_tests_ref)" https://github.com/WordPress/wordpress-develop.git "$tmp_dir" || return 1
+	git -C "$tmp_dir" sparse-checkout set tests/phpunit/includes tests/phpunit/data || return 1
+
+	rm -rf "$WP_TESTS_DIR/includes" "$WP_TESTS_DIR/data"
+	cp -R "$tmp_dir/tests/phpunit/includes" "$tmp_dir/tests/phpunit/data" "$WP_TESTS_DIR/"
+	rm -rf "$tmp_dir"
+}
+
 install_test_suite() {
 	# portable in-place argument for both GNU sed and Mac OSX sed
 	if [[ $(uname -s) == 'Darwin' ]]; then
@@ -132,12 +166,16 @@ install_test_suite() {
 	if [ ! -d $WP_TESTS_DIR ]; then
 		# set up testing suite
 		mkdir -p $WP_TESTS_DIR
-		svn co --quiet https://develop.svn.wordpress.org/${WP_TESTS_TAG}/tests/phpunit/includes/ $WP_TESTS_DIR/includes
-		svn co --quiet https://develop.svn.wordpress.org/${WP_TESTS_TAG}/tests/phpunit/data/ $WP_TESTS_DIR/data
+		if ! { svn co --quiet --config-option servers:global:http-timeout=60 https://develop.svn.wordpress.org/${WP_TESTS_TAG}/tests/phpunit/includes/ $WP_TESTS_DIR/includes && svn co --quiet --config-option servers:global:http-timeout=60 https://develop.svn.wordpress.org/${WP_TESTS_TAG}/tests/phpunit/data/ $WP_TESTS_DIR/data; }; then
+			echo "develop.svn.wordpress.org is not available, using the GitHub mirror instead."
+			download_test_suite_from_github
+		fi
 	fi
 
 	if [ ! -f wp-tests-config.php ]; then
-		download https://develop.svn.wordpress.org/${WP_TESTS_TAG}/wp-tests-config-sample.php "$WP_TESTS_DIR"/wp-tests-config.php
+		if ! curl -sfL --max-time 60 https://develop.svn.wordpress.org/${WP_TESTS_TAG}/wp-tests-config-sample.php -o "$WP_TESTS_DIR"/wp-tests-config.php; then
+			curl -sfL https://raw.githubusercontent.com/WordPress/wordpress-develop/$(github_tests_ref)/wp-tests-config-sample.php -o "$WP_TESTS_DIR"/wp-tests-config.php
+		fi
 		# remove all forward slashes in the end
 		WP_CORE_DIR=$(echo $WP_CORE_DIR | sed "s:/\+$::")
 		sed $ioption "s:dirname( __FILE__ ) . '/src/':'$WP_CORE_DIR/':" "$WP_TESTS_DIR"/wp-tests-config.php
