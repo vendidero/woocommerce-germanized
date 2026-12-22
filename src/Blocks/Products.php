@@ -36,28 +36,75 @@ final class Products {
 		}
 	}
 
+	/**
+	 * Cached (per request) single product shopmark hook data.
+	 *
+	 * @var array|null
+	 */
+	private $single_product_hook_data = null;
+
 	private function register_single_product_hook_compatibility() {
+		/**
+		 * Woo applies this filter for every block rendered within a block-based single product template.
+		 * Build the shopmark hook data only once per request (option lookups, filters) - see #286.
+		 */
 		add_filter(
 			'woocommerce_blocks_hook_compatibility_additional_data',
 			function ( $additional_hook_data ) {
-				foreach ( wc_gzd_get_single_product_shopmarks() as $price_label ) {
-					/**
-					 * Exclude price labels which are attached to the product safety tab
-					 */
-					if ( in_array( $price_label->get_filter(), array( 'woocommerce_gzd_single_product_safety_information', 'woocommerce_product_additional_information' ), true ) ) {
-						continue;
-					}
-
-					$additional_hook_data[] = array(
-						'hook'     => $price_label->get_filter(),
-						'function' => $price_label->get_callback(),
-						'priority' => $price_label->get_priority(),
-					);
+				if ( ! is_array( $additional_hook_data ) ) {
+					$additional_hook_data = array();
 				}
 
-				return $additional_hook_data;
+				return array_merge( $additional_hook_data, $this->get_single_product_hook_data() );
 			}
 		);
+
+		add_action( 'added_option', array( $this, 'maybe_reset_single_product_hook_data' ), 10, 1 );
+		add_action( 'updated_option', array( $this, 'maybe_reset_single_product_hook_data' ), 10, 1 );
+		add_action( 'deleted_option', array( $this, 'maybe_reset_single_product_hook_data' ), 10, 1 );
+	}
+
+	/**
+	 * @param string $option_name
+	 *
+	 * @return void
+	 */
+	public function maybe_reset_single_product_hook_data( $option_name ) {
+		if ( is_string( $option_name ) && 0 === strpos( $option_name, 'woocommerce_gzd_display_single_product_' ) ) {
+			$this->reset_single_product_hook_data();
+		}
+	}
+
+	public function reset_single_product_hook_data() {
+		$this->single_product_hook_data = null;
+	}
+
+	/**
+	 * @return array
+	 */
+	public function get_single_product_hook_data() {
+		if ( is_null( $this->single_product_hook_data ) ) {
+			$this->single_product_hook_data = array();
+
+			foreach ( wc_gzd_get_single_product_shopmarks() as $price_label ) {
+				$filter = $price_label->get_filter();
+
+				/**
+				 * Exclude price labels which are attached to the product safety tab
+				 */
+				if ( in_array( $filter, array( 'woocommerce_gzd_single_product_safety_information', 'woocommerce_product_additional_information' ), true ) ) {
+					continue;
+				}
+
+				$this->single_product_hook_data[] = array(
+					'hook'     => $filter,
+					'function' => $price_label->get_callback(),
+					'priority' => $price_label->get_priority(),
+				);
+			}
+		}
+
+		return $this->single_product_hook_data;
 	}
 
 	private function register_integrations() {
