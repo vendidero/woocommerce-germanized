@@ -130,7 +130,15 @@ jobs:
           cache: 'npm'
 
       - name: Composer install
-        run: composer install --no-dev --no-interaction --prefer-dist
+        run: |
+          # The jetpack autoloader version depends on the minimum PHP/WordPress versions (plugin headers or readme.txt), see
+          # bin/jetpack-autoloader-constraint.php. composer.json/composer.lock are restored afterwards (build only), so that
+          # the release keeps the wide constraint.
+          cp composer.json composer.lock "$RUNNER_TEMP/"
+          php bin/jetpack-autoloader-constraint.php . --apply
+          composer update automattic/jetpack-autoloader --no-interaction
+          composer install --no-dev --no-interaction --prefer-dist
+          cp "$RUNNER_TEMP/composer.json" "$RUNNER_TEMP/composer.lock" .
         env:
           COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.GITHUB_TOKEN }}"}}'
 
