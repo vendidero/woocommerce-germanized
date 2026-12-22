@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bdf29003692d47aa01364a7ed5e8e62a",
+    "content-hash": "d3d3fb919d25c014b154bfa6e06aa9ff",
     "packages": [
         {
             "name": "automattic/jetpack-autoloader",
@@ -855,20 +855,20 @@
         },
         {
             "name": "vendidero/woocommerce-eu-tax-helper",
-            "version": "2.2.2",
+            "version": "2.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vendidero/woocommerce-eu-tax-helper.git",
-                "reference": "b87e06140f112171852f77137eb2e9ffed426fe6"
+                "reference": "126ab489d85bacc7509ab55a88381b621c4afacd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vendidero/woocommerce-eu-tax-helper/zipball/b87e06140f112171852f77137eb2e9ffed426fe6",
-                "reference": "b87e06140f112171852f77137eb2e9ffed426fe6",
+                "url": "https://api.github.com/repos/vendidero/woocommerce-eu-tax-helper/zipball/126ab489d85bacc7509ab55a88381b621c4afacd",
+                "reference": "126ab489d85bacc7509ab55a88381b621c4afacd",
                 "shasum": ""
             },
             "require": {
-                "automattic/jetpack-autoloader": "2.11.18",
+                "automattic/jetpack-autoloader": "^2.11.18 || ^3.0 || ^4.0 || ^5.0 || ^6.0",
                 "composer/installers": "^2.4"
             },
             "require-dev": {
@@ -901,10 +901,10 @@
             "description": "EU tax helper for WooCommerce",
             "homepage": "https://vendidero.de/",
             "support": {
-                "source": "https://github.com/vendidero/woocommerce-eu-tax-helper/tree/v2.2.2",
+                "source": "https://github.com/vendidero/woocommerce-eu-tax-helper/tree/v2.2.3",
                 "issues": "https://github.com/vendidero/woocommerce-eu-tax-helper/issues"
             },
-            "time": "2026-12-22T12:46:52+00:00"
+            "time": "2026-12-22T13:18:56+00:00"
         }
     ],
     "packages-dev": [
