@@ -292,7 +292,11 @@ class WC_GZD_Emails {
 	}
 
 	public function after_order_shutdown( $order_id ) {
-		if ( ! did_action( 'woocommerce_germanized_order_confirmation_sent' ) ) {
+		/**
+		 * Do not use the fallback in case the confirmation notification has already been fired during the current request,
+		 * e.g. as the notification is being deferred (Action Scheduler) and has not been sent yet.
+		 */
+		if ( ! did_action( 'woocommerce_germanized_order_confirmation_sent' ) && ! did_action( 'woocommerce_gzd_order_confirmation' ) ) {
 			$this->confirm_order( $order_id );
 		}
 	}
@@ -1321,6 +1325,98 @@ class WC_GZD_Emails {
 		return $result;
 	}
 
+	/**
+	 * Whether the (instant) order confirmation has already been sent to the customer for the current state of a certain order,
+	 * e.g. during a previous (failed) payment attempt of the same order. In case the order has changed in the meantime
+	 * (e.g. items or totals as the customer adjusted the cart between two payment attempts) a new confirmation is needed.
+	 *
+	 * @param WC_Order|int $order
+	 *
+	 * @return bool
+	 */
+	public function order_confirmation_has_been_sent( $order ) {
+		if ( ! is_a( $order, 'WC_Order' ) ) {
+			$order = wc_get_order( $order );
+		}
+
+		if ( ! $order ) {
+			return false;
+		}
+
+		$sent_hash = $order->get_meta( '_gzd_order_confirmation_sent' );
+
+		return ! empty( $sent_hash ) && hash_equals( (string) $sent_hash, $this->get_order_confirmation_hash( $order ) );
+	}
+
+	/**
+	 * Builds a hash of the order data which is relevant for the order confirmation, e.g. items, quantities and totals.
+	 * Item ids are not included as WooCommerce recreates the items in case the cart changes between two payment attempts.
+	 *
+	 * @param WC_Order $order
+	 *
+	 * @return string
+	 */
+	public function get_order_confirmation_hash( $order ) {
+		$data = array(
+			'currency'       => $order->get_currency(),
+			'total'          => wc_format_decimal( $order->get_total() ),
+			'total_tax'      => wc_format_decimal( $order->get_total_tax() ),
+			'discount_total' => wc_format_decimal( $order->get_discount_total() ),
+			'shipping_total' => wc_format_decimal( $order->get_shipping_total() ),
+			'billing'        => $order->get_address( 'billing' ),
+			'shipping'       => $order->get_address( 'shipping' ),
+			'items'          => array(),
+		);
+
+		foreach ( $order->get_items( array( 'line_item', 'shipping', 'fee', 'coupon' ) ) as $item ) {
+			$item_data = array(
+				'type'      => $item->get_type(),
+				'name'      => $item->get_name(),
+				'quantity'  => $item->get_quantity(),
+				'total'     => is_callable( array( $item, 'get_total' ) ) ? wc_format_decimal( $item->get_total() ) : '',
+				'total_tax' => is_callable( array( $item, 'get_total_tax' ) ) ? wc_format_decimal( $item->get_total_tax() ) : '',
+			);
+
+			if ( is_a( $item, 'WC_Order_Item_Product' ) ) {
+				$item_data['product_id']   = $item->get_product_id();
+				$item_data['variation_id'] = $item->get_variation_id();
+			} elseif ( is_a( $item, 'WC_Order_Item_Shipping' ) ) {
+				$item_data['method_id'] = $item->get_method_id();
+			} elseif ( is_a( $item, 'WC_Order_Item_Coupon' ) ) {
+				$item_data['code'] = $item->get_code();
+			}
+
+			$data['items'][] = $item_data;
+		}
+
+		/**
+		 * Filter the order data used to detect whether the order has changed since the order confirmation has been sent.
+		 *
+		 * @param array    $data The order data.
+		 * @param WC_Order $order The order instance.
+		 *
+		 * @since 4.2.3
+		 */
+		$data = apply_filters( 'woocommerce_gzd_order_confirmation_hash_data', $data, $order );
+
+		return md5( wp_json_encode( $data ) );
+	}
+
+	/**
+	 * @param WC_Order|int $order
+	 */
+	protected function mark_order_confirmation_as_sent( $order ) {
+		/**
+		 * Reload the order to make sure changes made while sending the email are not being overridden.
+		 */
+		$order = wc_get_order( is_a( $order, 'WC_Order' ) ? $order->get_id() : $order );
+
+		if ( $order ) {
+			$order->update_meta_data( '_gzd_order_confirmation_sent', $this->get_order_confirmation_hash( $order ) );
+			$order->save();
+		}
+	}
+
 	public function trigger_order_confirmation_emails( $order, $order_id ) {
 		/**
 		 * Woo >= 10.8.1 uses the Woo Action Scheduler to schedule transactional emails (if feature is enabled).
@@ -1349,8 +1445,12 @@ class WC_GZD_Emails {
 		 *
 		 * @since 1.0.0
 		 */
-		if ( apply_filters( 'woocommerce_germanized_order_email_customer_confirmation_sent', false, $order_id ) === false && $processing = $this->get_email_instance_by_id( 'customer_processing_order' ) ) {
+		if ( apply_filters( 'woocommerce_germanized_order_email_customer_confirmation_sent', $this->order_confirmation_has_been_sent( $order_id ), $order_id ) === false && $processing = $this->get_email_instance_by_id( 'customer_processing_order' ) ) {
 			$processing->trigger( $order_id );
+
+			if ( $processing->is_enabled() ) {
+				$this->mark_order_confirmation_as_sent( $order_id );
+			}
 		}
 
 		/**
