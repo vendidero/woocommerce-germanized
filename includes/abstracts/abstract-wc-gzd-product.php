@@ -1649,12 +1649,26 @@ class WC_GZD_Product {
 
 		if ( ! empty( $sale_label ) && isset( $match_regular[1] ) ) {
 			// Replace the first occurrence only, e.g. in case unit price is attached to the price html
-			$price_html = preg_replace( $regular_regex, '<span class="wc-gzd-sale-price-label">' . $sale_label . '</span> $0', $price_html, 1 );
+			$price_html = preg_replace_callback(
+				$regular_regex,
+				function ( $found ) use ( $sale_label ) {
+					return '<span class="wc-gzd-sale-price-label">' . $sale_label . '</span> ' . $found[0];
+				},
+				$price_html,
+				1
+			);
 		}
 
 		if ( ! empty( $sale_regular_label ) && isset( $match_sale[1] ) ) {
 			// Replace the first occurrence only, e.g. in case unit price is attached to the price html
-			$price_html = preg_replace( $sale_regex, '<span class="wc-gzd-sale-price-label wc-gzd-sale-price-regular-label">' . $sale_regular_label . '</span> $0', $price_html, 1 );
+			$price_html = preg_replace_callback(
+				$sale_regex,
+				function ( $found ) use ( $sale_regular_label ) {
+					return '<span class="wc-gzd-sale-price-label wc-gzd-sale-price-regular-label">' . $sale_regular_label . '</span> ' . $found[0];
+				},
+				$price_html,
+				1
+			);
 		}
 
 		/**

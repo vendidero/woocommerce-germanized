@@ -81,6 +81,113 @@ class HtmlTagProcessor extends \WP_HTML_Tag_Processor {
 	}
 
 	/**
+	 * Returns the byte offsets of the first element matching the tag name and the (exact) attribute value:
+	 * start (opening tag), opener_end (right after the opening tag), closer_start (closing tag) and end (right after the closing tag).
+	 *
+	 * @param string $html
+	 * @param string $tag_name
+	 * @param string $attribute
+	 * @param string $value
+	 *
+	 * @return array|false
+	 */
+	public static function get_element_offsets_by_attribute( $html, $tag_name, $attribute, $value ) {
+		$tag_name  = strtoupper( $tag_name );
+		$processor = new self( $html );
+
+		while ( $processor->next_tag( array( 'tag_name' => $tag_name ) ) ) {
+			if ( $value !== $processor->get_attribute( $attribute ) ) {
+				continue;
+			}
+
+			$offsets = array(
+				'start'        => $processor->get_current_tag_start_offset( $html ),
+				'opener_end'   => $processor->get_current_tag_end_offset( $html ),
+				'closer_start' => false,
+				'end'          => false,
+			);
+
+			if ( false === $offsets['start'] || false === $offsets['opener_end'] ) {
+				return false;
+			}
+
+			if ( in_array( $tag_name, self::$void_elements, true ) ) {
+				$offsets['closer_start'] = $offsets['opener_end'];
+				$offsets['end']          = $offsets['opener_end'];
+
+				return $offsets;
+			}
+
+			$depth = 1;
+
+			while ( $processor->next_tag(
+				array(
+					'tag_name'    => $tag_name,
+					'tag_closers' => 'visit',
+				)
+			) ) {
+				if ( $processor->is_tag_closer() ) {
+					--$depth;
+				} else {
+					++$depth;
+				}
+
+				if ( 0 === $depth ) {
+					$offsets['closer_start'] = $processor->get_current_tag_start_offset( $html );
+					$offsets['end']          = $processor->get_current_tag_end_offset( $html );
+
+					return ( false === $offsets['closer_start'] || false === $offsets['end'] ) ? false : $offsets;
+				}
+			}
+
+			return false;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Returns the byte offset of the closing tag (of the same tag name) which directly (only separated by whitespace)
+	 * precedes the first element matching the tag name and the (exact) attribute value or false in case it could not be located.
+	 *
+	 * @param string $html
+	 * @param string $tag_name
+	 * @param string $attribute
+	 * @param string $value
+	 *
+	 * @return int|false
+	 */
+	public static function get_preceding_closer_offset_by_attribute( $html, $tag_name, $attribute, $value ) {
+		$tag_name    = strtoupper( $tag_name );
+		$processor   = new self( $html );
+		$last_closer = false;
+
+		while ( $processor->next_tag(
+			array(
+				'tag_name'    => $tag_name,
+				'tag_closers' => 'visit',
+			)
+		) ) {
+			if ( $processor->is_tag_closer() ) {
+				$last_closer = array(
+					'start' => $processor->get_current_tag_start_offset( $html ),
+					'end'   => $processor->get_current_tag_end_offset( $html ),
+				);
+			} elseif ( $value === $processor->get_attribute( $attribute ) ) {
+				$start = $processor->get_current_tag_start_offset( $html );
+
+				if ( $last_closer && false !== $last_closer['start'] && false !== $last_closer['end'] && false !== $start && $start >= $last_closer['end'] && '' === trim( substr( $html, $last_closer['end'], $start - $last_closer['end'] ) ) ) {
+					return $last_closer['start'];
+				}
+
+				return false;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Inserts markup at certain byte offsets. Insertions sharing the same offset are inserted in the order passed.
 	 *
 	 * @param string $html
@@ -112,6 +219,37 @@ class HtmlTagProcessor extends \WP_HTML_Tag_Processor {
 		}
 
 		return $html;
+	}
+
+	/**
+	 * Returns the byte offset of the beginning (<) of the tag the processor currently points to.
+	 *
+	 * @param string $html
+	 *
+	 * @return int|false
+	 */
+	protected function get_current_tag_start_offset( $html ) {
+		$bookmark = 'wc_gzd_tag_start';
+
+		if ( ! $this->set_bookmark( $bookmark ) || ! isset( $this->bookmarks[ $bookmark ] ) ) {
+			return false;
+		}
+
+		$span  = $this->bookmarks[ $bookmark ];
+		$start = isset( $span->start ) ? (int) $span->start : -1;
+
+		$this->release_bookmark( $bookmark );
+
+		if ( $start < 0 ) {
+			return false;
+		}
+
+		// WP 6.2 - 6.4: The start may point behind the < (or </) of the tag.
+		if ( '<' !== substr( $html, $start, 1 ) ) {
+			$start = strrpos( substr( $html, 0, $start + 1 ), '<' );
+		}
+
+		return false === $start ? false : (int) $start;
 	}
 
 	/**

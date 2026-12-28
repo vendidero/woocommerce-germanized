@@ -9,6 +9,7 @@ use Vendidero\Germanized\Blocks\PaymentGateways\DirectDebit;
 use Vendidero\Germanized\Blocks\PaymentGateways\Invoice;
 use Vendidero\Germanized\Package;
 use Vendidero\Germanized\Utilities\CartCheckout;
+use Vendidero\Germanized\Utilities\HtmlTagProcessor;
 
 final class Checkout {
 
@@ -140,30 +141,31 @@ final class Checkout {
 						$content               = str_replace( 'wp-block-woocommerce-checkout ', 'wp-block-woocommerce-checkout wc-gzd-checkout ', $content );
 						$has_custom_gzd_submit = false;
 
-						preg_match( '/<\/div>(\s*)<div[^<]*?data-block-name="woocommerce\/checkout-fields-block"/', $content, $matches );
+						$fields_offset = $this->get_checkout_fields_insert_offset( $content );
 
 						/**
 						 * Latest Woo Checkout Block version inserts the total blocks before checkout fields
 						 */
-						if ( ! empty( $matches ) ) {
+						if ( false !== $fields_offset ) {
 							$content          = str_replace( 'wc-gzd-checkout ', 'wc-gzd-checkout wc-gzd-checkout-v2 ', $content );
 							$has_back_to_cart = strstr( $content, 'data-show-return-to-cart' );
+							$submit_markup    = '<div class="wc-gzd-checkout-submit"><div data-block-name="woocommerce/checkout-order-summary-block" class="wp-block-woocommerce-checkout-order-summary-block"></div><div data-block-name="woocommerce/checkout-actions-block" ' . ( $has_back_to_cart ? 'data-show-return-to-cart="true"' : '' ) . ' class="wp-block-woocommerce-checkout-actions-block"></div></div>';
 
-							$replacement           = '<div class="wc-gzd-checkout-submit"><div data-block-name="woocommerce/checkout-order-summary-block" class="wp-block-woocommerce-checkout-order-summary-block"></div><div data-block-name="woocommerce/checkout-actions-block" ' . ( $has_back_to_cart ? 'data-show-return-to-cart="true"' : '' ) . ' class="wp-block-woocommerce-checkout-actions-block"></div></div>' . $matches[0];
-							$content               = preg_replace( '/<\/div>(\s*)<div[^<]*?data-block-name="woocommerce\/checkout-fields-block"/', $replacement, $content );
-							$has_custom_gzd_submit = true;
-						} else {
+							// Re-locate the offset as the content has been adjusted in the meantime.
+							$fields_offset = $this->get_checkout_fields_insert_offset( $content );
+
+							if ( false !== $fields_offset ) {
+								$content               = $this->insert_at_offset( $content, $fields_offset, $submit_markup );
+								$has_custom_gzd_submit = true;
+							}
+						} elseif ( preg_match( '/<\/div>\s*<\/div>\s*$/', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
 							/**
 							 * Older Woo versions used to insert the total block as last item.
 							 * Allow additional, optional whitespace at the end of the block content.
 							 */
-							preg_match( '/<\/div>(\s*)<\/div>(\s*)$/', $content, $matches );
-
-							if ( ! empty( $matches ) ) {
-								$replacement           = '<div class="wc-gzd-checkout-submit"><div data-block-name="woocommerce/checkout-order-summary-block" class="wp-block-woocommerce-checkout-order-summary-block"></div><div data-block-name="woocommerce/checkout-actions-block" class="wp-block-woocommerce-checkout-actions-block"></div></div></div></div>';
-								$content               = preg_replace( '/<\/div>(\s*)<\/div>(\s*)$/', $replacement, $content );
-								$has_custom_gzd_submit = true;
-							}
+							$submit_markup         = '<div class="wc-gzd-checkout-submit"><div data-block-name="woocommerce/checkout-order-summary-block" class="wp-block-woocommerce-checkout-order-summary-block"></div><div data-block-name="woocommerce/checkout-actions-block" class="wp-block-woocommerce-checkout-actions-block"></div></div>';
+							$content               = $this->insert_at_offset( $content, (int) $matches[0][1], $submit_markup );
+							$has_custom_gzd_submit = true;
 						}
 
 						/**
@@ -253,12 +255,62 @@ final class Checkout {
 			return $content;
 		}
 
-		return preg_replace(
-			'/<div[^>]*?data-block-name="woocommerce\/checkout-terms-block"[^>]*>\s*<\/div>/',
-			'<div data-block-name="woocommerce-germanized/checkout-checkboxes" class="wp-block-woocommerce-germanized-checkout-checkboxes"></div>',
-			$content,
-			1
-		);
+		$checkboxes_markup = '<div data-block-name="woocommerce-germanized/checkout-checkboxes" class="wp-block-woocommerce-germanized-checkout-checkboxes"></div>';
+
+		if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
+			$offsets = HtmlTagProcessor::get_element_offsets_by_attribute( $content, 'div', 'data-block-name', 'woocommerce/checkout-terms-block' );
+
+			// Do only replace an empty terms block.
+			if ( false === $offsets || '' !== trim( substr( $content, $offsets['opener_end'], $offsets['closer_start'] - $offsets['opener_end'] ) ) ) {
+				return $content;
+			}
+
+			$start  = $offsets['start'];
+			$length = $offsets['end'] - $offsets['start'];
+		} elseif ( preg_match( '/<div[^>]*?data-block-name="woocommerce\/checkout-terms-block"[^>]*>\s*<\/div>/', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
+			$start  = (int) $matches[0][1];
+			$length = strlen( $matches[0][0] );
+		} else {
+			return $content;
+		}
+
+		return substr( $content, 0, $start ) . $checkboxes_markup . substr( $content, $start + $length );
+	}
+
+	/**
+	 * Returns the byte offset of the closing tag (of the totals block) right before the checkout fields block.
+	 * The structural markup is inserted at that offset, without passing (author-controlled) block markup
+	 * as a replacement string (back-references, e.g. $0, would be expanded) or re-serializing it.
+	 *
+	 * @param string $content
+	 *
+	 * @return int|false
+	 */
+	private function get_checkout_fields_insert_offset( $content ) {
+		if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
+			return HtmlTagProcessor::get_preceding_closer_offset_by_attribute( $content, 'div', 'data-block-name', 'woocommerce/checkout-fields-block' );
+		}
+
+		if ( preg_match( '/<\/div>\s*<div[^<]*?data-block-name="woocommerce\/checkout-fields-block"/', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
+			return (int) $matches[0][1];
+		}
+
+		return false;
+	}
+
+	/**
+	 * @param string $content
+	 * @param int $offset
+	 * @param string $markup
+	 *
+	 * @return string
+	 */
+	private function insert_at_offset( $content, $offset, $markup ) {
+		if ( $offset < 0 || $offset > strlen( $content ) ) {
+			return $content;
+		}
+
+		return substr( $content, 0, $offset ) . $markup . substr( $content, $offset );
 	}
 
 	private function register_integrations() {

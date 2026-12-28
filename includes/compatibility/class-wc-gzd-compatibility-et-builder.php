@@ -43,7 +43,14 @@ class WC_GZD_Compatibility_ET_Builder extends WC_GZD_Compatibility {
 						$shortcode_to_replace = 'et_pb_column';
 					}
 
-					$new_page_content = preg_replace( '/\[\/' . $shortcode_to_replace . ']/', '[et_pb_text _module_preset="default"]' . wpautop( $content ) . '[/et_pb_text][/' . $shortcode_to_replace . ']', $original_content, 1 );
+					$new_page_content = preg_replace_callback(
+						'/\[\/' . $shortcode_to_replace . ']/',
+						function () use ( $content, $shortcode_to_replace ) {
+							return '[et_pb_text _module_preset="default"]' . wpautop( $content ) . '[/et_pb_text][/' . $shortcode_to_replace . ']';
+						},
+						$original_content,
+						1
+					);
 				}
 
 				return $new_page_content;
