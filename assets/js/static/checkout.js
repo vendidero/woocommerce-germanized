@@ -10,6 +10,11 @@ window.germanized = window.germanized || {};
 
         params: {},
 
+        /**
+         * Legal checkboxes (refreshed via fragments) ticked by the customer, keyed by their html id.
+         */
+        checkedCheckboxes: {},
+
         init: function() {
             this.params = wc_gzd_checkout_params;
 
@@ -24,6 +29,11 @@ window.germanized = window.germanized || {};
             if ( $( '.payment_methods:first' ).parents( '#order_review' ).length ) {
                 $( document.body ).on( 'payment_method_selected', this.triggerCheckoutRefresh );
             }
+
+            $( document ).on( 'change', '.wc-gzd-checkbox-placeholder input[type=checkbox]', this.onChangeCheckbox );
+
+            // Checkboxes ticked before the script has been initialized.
+            $( '.wc-gzd-checkbox-placeholder input[type=checkbox]:checked' ).each( this.onChangeCheckbox );
 
             $( document.body )
                 .on( 'updated_checkout', this.onUpdateCheckout )
@@ -145,12 +155,60 @@ window.germanized = window.germanized || {};
             self.maybeSetTermsCheckbox();
         },
 
+        getCheckboxText: function( $checkbox ) {
+            return $.trim( $checkbox.closest( 'label' ).text() );
+        },
+
+        onChangeCheckbox: function() {
+            var self      = germanized.checkout,
+                $checkbox = $( this ),
+                id        = $checkbox.attr( 'id' );
+
+            if ( ! id ) {
+                return;
+            }
+
+            if ( $checkbox.is( ':checked' ) ) {
+                self.checkedCheckboxes[ id ] = self.getCheckboxText( $checkbox );
+            } else {
+                delete self.checkedCheckboxes[ id ];
+            }
+        },
+
+        /**
+         * Legal checkboxes are part of the checkout fragments and are rendered unchecked.
+         * WooCommerce replaces all the fragments on the first checkout refresh (and changed fragments afterwards)
+         * which would reset checkboxes the customer has already ticked. Re-check those checkboxes
+         * as long as their text did not change, e.g. depending on the chosen payment method.
+         */
+        restoreCheckedCheckboxes: function() {
+            var self = germanized.checkout;
+
+            $.each( self.checkedCheckboxes, function( id, text ) {
+                var $checkbox = $( '.wc-gzd-checkbox-placeholder input[type=checkbox]' ).filter( function() {
+                    return this.id === id;
+                } ).first();
+
+                if ( $checkbox.length <= 0 ) {
+                    return;
+                }
+
+                if ( self.getCheckboxText( $checkbox ) !== text ) {
+                    delete self.checkedCheckboxes[ id ];
+                } else if ( ! $checkbox.is( ':checked' ) ) {
+                    $checkbox.prop( 'checked', true );
+                }
+            } );
+        },
+
         triggerCheckoutRefresh: function() {
             $( 'body' ).trigger( 'update_checkout' );
         },
 
         onUpdateCheckout: function( e, data ) {
             var self      = germanized.checkout;
+
+            self.restoreCheckedCheckboxes();
 
             if ( self.params.adjust_heading ) {
                 if ( $( '.woocommerce-checkout' ).find( '#order_payment_heading' ).length > 0 ) {
