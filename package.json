@@ -36,7 +36,7 @@
     "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^7.1.5",
     "css-minimizer-webpack-plugin": "^8.0.0",
-    "glob": "^14.0.4",
+    "glob": "^15.0.20",
     "ignore-loader": "^0.1.2",
     "mini-css-extract-plugin": "^2.10.2",
     "qrcode-svg": "^1.1.0",
